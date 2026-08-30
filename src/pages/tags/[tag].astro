@@ -1,11 +1,11 @@
 ---
-import BaseHead from '../../components/BaseHead.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
-import TagBadge from '../../components/TagBadge.astro';
-import { SITE_TITLE } from '../../consts';
 import { type CollectionEntry, getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import EditorialPage from '../../components/writing/EditorialPage.astro';
+import WritingListItem from '../../components/writing/WritingListItem.astro';
+import { SITE_TITLE } from '../../consts';
 import { normalizeTag, tagToSlug } from '../../utils/tags';
 
 interface TagPageProps {
@@ -14,16 +14,16 @@ interface TagPageProps {
 }
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog');
+	const posts = (await getCollection('blog')).filter((post) => !post.data.draft);
 	const byTag = new Map<string, CollectionEntry<'blog'>[]>();
 
 	for (const post of posts) {
 		for (const rawTag of post.data.tags) {
 			const tag = normalizeTag(rawTag);
 			if (!tag) continue;
-			const list = byTag.get(tag) ?? [];
-			list.push(post);
-			byTag.set(tag, list);
+			const relatedPosts = byTag.get(tag) ?? [];
+			relatedPosts.push(post);
+			byTag.set(tag, relatedPosts);
 		}
 	}
 
@@ -37,53 +37,83 @@ export async function getStaticPaths() {
 }
 
 const { tag, posts } = Astro.props as TagPageProps;
+const tagLanguage = /[\p{Script=Han}]/u.test(tag) ? 'zh-CN' : 'en';
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={`#${tag} | ${SITE_TITLE}`} description={`Posts tagged with ${tag}`} />
+		<BaseHead title={`${tag} | ${SITE_TITLE}`} description={`Writing tagged ${tag}.`} />
 	</head>
 	<body>
 		<Header />
-		<main class="page-shell space-y-6">
-			<section class="border-y border-line-soft/80 py-8 sm:py-10">
-				<a class="inline-flex items-center gap-2 text-sm font-medium text-muted transition hover:text-text" href="/tags">
+		<EditorialPage>
+			<header class="page-header">
+				<a class="back-link" href="/tags/">
 					<span aria-hidden="true">←</span>
 					All tags
 				</a>
-				<div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-					<div class="space-y-4">
-						<TagBadge tag={tag} size="md" />
-						<p class="section-subtitle max-w-3xl">
-							Posts filed under this topic, gathered in chronological order.
-						</p>
-					</div>
-					<span class="meta-pill">{posts.length} posts</span>
-				</div>
-			</section>
-			<ul class="list-none divide-y divide-line-soft border-y border-line-soft p-0">
+				<h1 lang={tagLanguage}>{tag}</h1>
+				<p>Writing filed under this tag, newest first.</p>
+			</header>
+
+			<ol class="writing-list">
 				{
 					posts.map((post) => (
-						<li class="py-6 sm:py-7">
-							<a class="group block space-y-4" href={`/blog/${post.id}/`}>
-								<span class="meta-pill">
-									<FormattedDate date={post.data.pubDate} />
-								</span>
-								<div class="space-y-3">
-									<h2 class="text-[1.18rem] font-semibold tracking-[-0.03em] text-text transition group-hover:text-accent sm:text-[1.3rem]">
-										{post.data.title}
-									</h2>
-									<p class="text-sm leading-7 text-muted sm:text-[0.98rem]">
-										{post.data.description}
-									</p>
-								</div>
-							</a>
-						</li>
+						<li><WritingListItem post={post} variant="standard" headingLevel="h2" /></li>
 					))
 				}
-			</ul>
-		</main>
+			</ol>
+		</EditorialPage>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	.page-header {
+		max-width: 48rem;
+		margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+	}
+
+	.back-link {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.8rem;
+		color: var(--color-text-secondary, var(--color-muted, #515154));
+		font-size: 0.875rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.page-header h1 {
+		margin: 0;
+		color: var(--color-text, #1d1d1f);
+		font-size: 2rem;
+		font-weight: 600;
+		line-height: 1.2;
+		letter-spacing: 0;
+		text-wrap: pretty;
+	}
+
+	.page-header p {
+		margin: 0.85rem 0 0;
+		color: var(--color-text-secondary, var(--color-muted, #515154));
+		font-size: 1.0625rem;
+		line-height: 1.65;
+	}
+
+	.writing-list {
+		margin: 0;
+		padding: 0;
+		border-bottom: 1px solid var(--color-border, var(--color-line, #e5e5ea));
+		list-style: none;
+	}
+
+	@media (min-width: 40rem) {
+		.page-header h1 {
+			font-size: 2.625rem;
+		}
+	}
+</style>

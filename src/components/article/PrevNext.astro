@@ -1,0 +1,89 @@
+---
+interface ArticleLink {
+	title: string;
+	href: string;
+	lang: string;
+}
+
+interface Props {
+	previous?: ArticleLink;
+	next?: ArticleLink;
+}
+
+const { previous, next } = Astro.props;
+---
+
+{
+	(previous || next) && (
+		<nav class="article-prev-next" aria-label="Article navigation" lang="en">
+			<div>
+				{previous && (
+					<a href={previous.href} rel="prev">
+						<span class="article-prev-next__label"><span aria-hidden="true">←</span> Previous</span>
+						<span class="article-prev-next__title" lang={previous.lang}>{previous.title}</span>
+					</a>
+				)}
+			</div>
+			<div class="article-prev-next__next">
+				{next && (
+					<a href={next.href} rel="next">
+						<span class="article-prev-next__label">Next <span aria-hidden="true">→</span></span>
+						<span class="article-prev-next__title" lang={next.lang}>{next.title}</span>
+					</a>
+				)}
+			</div>
+		</nav>
+	)
+}
+
+<style>
+	.article-prev-next {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-6, 32px);
+		padding-block: var(--space-6, 32px);
+		border-block: 1px solid var(--article-border);
+	}
+
+	.article-prev-next a {
+		display: block;
+		color: var(--article-text);
+		text-decoration: none;
+	}
+
+	.article-prev-next__next {
+		text-align: right;
+	}
+
+	.article-prev-next__label {
+		display: block;
+		margin-bottom: var(--space-2, 8px);
+		color: var(--article-text-tertiary);
+		font-size: 0.75rem;
+		font-weight: 500;
+		line-height: 1.4;
+	}
+
+	.article-prev-next__title {
+		display: block;
+		font-size: 0.9375rem;
+		font-weight: 600;
+		line-height: 1.45;
+		transition: color 140ms ease-out;
+	}
+
+	.article-prev-next a:hover .article-prev-next__title {
+		color: var(--article-brand);
+	}
+
+	@media (max-width: 639px) {
+		.article-prev-next {
+			grid-template-columns: 1fr;
+			gap: var(--space-5, 24px);
+		}
+
+		.article-prev-next__next {
+			text-align: left;
+		}
+	}
+</style>

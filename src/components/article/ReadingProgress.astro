@@ -1,0 +1,30 @@
+<div
+	class="reading-progress"
+	data-reading-progress
+	role="progressbar"
+	aria-label="Reading progress"
+	aria-valuemin="0"
+	aria-valuemax="100"
+	aria-valuenow="0"
+	lang="en"
+></div>
+
+<style>
+	.reading-progress {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 100;
+		height: 2px;
+		background: var(--article-brand, var(--color-brand, #0066cc));
+		pointer-events: none;
+		transform: scaleX(0);
+		transform-origin: left center;
+		will-change: transform;
+	}
+
+	@media print {
+		.reading-progress {
+			display: none;
+		}
+	}
+</style>

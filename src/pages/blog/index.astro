@@ -1,69 +1,78 @@
 ---
-import BaseHead from '../../components/BaseHead.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../../consts';
 import { getCollection } from 'astro:content';
-import FormattedDate from '../../components/FormattedDate.astro';
-import TagBadge from '../../components/TagBadge.astro';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import EditorialPage from '../../components/writing/EditorialPage.astro';
+import WritingListItem from '../../components/writing/WritingListItem.astro';
+import { SITE_TITLE } from '../../consts';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = (await getCollection('blog'))
+	.filter((post) => !post.data.draft)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead
+			title={`Writing | ${SITE_TITLE}`}
+			description="Long-form tutorials, research notes, and engineering explanations."
+		/>
 	</head>
 	<body>
 		<Header />
-		<main class="page-shell space-y-6">
-			<section class="border-y border-line-soft/80 py-8 sm:py-10">
-				<p class="eyebrow">Archive</p>
-				<div class="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-					<div class="space-y-3">
-						<h1 class="section-heading">All posts</h1>
-						<p class="section-subtitle max-w-3xl">
-							A running archive of notes on distributed systems, tooling, engineering workflow, and
-							research-facing writing.
-						</p>
-					</div>
-					<span class="meta-pill">{posts.length} posts</span>
-				</div>
-			</section>
-			<section>
-				<ul class="list-none divide-y divide-line-soft border-y border-line-soft p-0">
-					{
-						posts.map((post) => (
-							<li class="py-6 sm:py-7">
-								<a class="group grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-8" href={`/blog/${post.id}/`}>
-									<div class="space-y-4">
-										<span class="meta-pill">
-											<FormattedDate date={post.data.pubDate} />
-										</span>
-										<div class="space-y-3">
-											<h2 class="text-[1.18rem] font-semibold tracking-[-0.03em] text-text transition group-hover:text-accent sm:text-[1.32rem]">
-												{post.data.title}
-											</h2>
-											<p class="text-sm leading-7 text-muted sm:text-[0.98rem]">
-												{post.data.description}
-											</p>
-										</div>
-									</div>
-									<div class="flex flex-wrap gap-2 lg:max-w-xs lg:justify-end">
-										{post.data.tags.map((tag) => (
-											<TagBadge tag={tag} />
-										))}
-									</div>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</section>
-		</main>
+		<EditorialPage>
+			<header class="page-header">
+				<h1>Writing</h1>
+				<p>Long-form tutorials, research notes, and engineering explanations.</p>
+			</header>
+
+			<ol class="writing-list" aria-label="Writing, newest first">
+				{
+					posts.map((post) => (
+						<li><WritingListItem post={post} variant="standard" headingLevel="h2" /></li>
+					))
+				}
+			</ol>
+		</EditorialPage>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	.page-header {
+		max-width: 48rem;
+		margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+	}
+
+	.page-header h1 {
+		margin: 0;
+		color: var(--color-text, #1d1d1f);
+		font-size: 2rem;
+		font-weight: 600;
+		line-height: 1.16;
+		letter-spacing: 0;
+	}
+
+	.page-header p {
+		max-width: 44rem;
+		margin: 0.85rem 0 0;
+		color: var(--color-text-secondary, var(--color-muted, #515154));
+		font-size: 1.0625rem;
+		line-height: 1.65;
+	}
+
+	.writing-list {
+		margin: 0;
+		padding: 0;
+		border-bottom: 1px solid var(--color-border, var(--color-line, #e5e5ea));
+		list-style: none;
+	}
+
+	@media (min-width: 40rem) {
+		.page-header h1 {
+			font-size: 2.625rem;
+		}
+	}
+</style>

@@ -1,0 +1,122 @@
+<div
+	class="flex min-h-5 flex-wrap items-center gap-x-5 gap-y-2 text-xs text-subtle"
+	data-visitor-counter
+	data-state="loading"
+	aria-live="polite"
+	aria-atomic="true"
+>
+	<div class="flex flex-wrap items-center gap-x-5 gap-y-2" data-counter-metrics>
+		<span class="inline-flex items-center gap-2">
+			<span
+				class="size-1.5 shrink-0 animate-pulse rounded-full bg-accent/70"
+				data-counter-indicator
+				aria-hidden="true"
+			></span>
+			<span>Visitors</span>
+			<strong class="min-w-[2ch] tabular-nums text-muted" data-counter-value="site_uv">--</strong>
+		</span>
+		<span class="inline-flex items-center gap-2">
+			<span>Views</span>
+			<strong class="min-w-[2ch] tabular-nums text-muted" data-counter-value="site_pv">--</strong>
+		</span>
+		<span class="inline-flex items-center gap-2">
+			<span>This page</span>
+			<strong class="min-w-[2ch] tabular-nums text-muted" data-counter-value="page_pv">--</strong>
+		</span>
+	</div>
+	<span hidden data-counter-error>Visitor statistics are unavailable</span>
+	<noscript>Visitor statistics require JavaScript</noscript>
+</div>
+
+<script is:inline>
+	(() => {
+		const root = document.querySelector('[data-visitor-counter]');
+		if (!root || root.dataset.initialized === 'true') return;
+
+		root.dataset.initialized = 'true';
+		const metrics = root.querySelector('[data-counter-metrics]');
+		const errorMessage = root.querySelector('[data-counter-error]');
+		const indicator = root.querySelector('[data-counter-indicator]');
+		const formatter = new Intl.NumberFormat('en-US');
+		let settled = false;
+
+		const setState = (state) => {
+			root.dataset.state = state;
+			indicator?.classList.remove('animate-pulse');
+		};
+
+		const localHosts = new Set(['localhost', '127.0.0.1', '::1']);
+		if (localHosts.has(window.location.hostname)) {
+			root.title = 'Local previews are not counted';
+			setState('preview');
+			return;
+		}
+
+		const showError = () => {
+			if (settled) return;
+			settled = true;
+			setState('error');
+			if (metrics instanceof HTMLElement) metrics.hidden = true;
+			if (errorMessage instanceof HTMLElement) errorMessage.hidden = false;
+		};
+
+		const loadCounter = () => {
+			const callbackName = `BusuanziCallback_${Math.floor(Math.random() * 1e12)}`;
+			const script = document.createElement('script');
+			let timeout;
+
+			const cleanup = () => {
+				window.clearTimeout(timeout);
+				script.remove();
+				try {
+					delete window[callbackName];
+				} catch {}
+			};
+
+			window[callbackName] = (payload) => {
+				if (settled) return;
+
+				const values = {
+					site_uv: Number(payload?.site_uv),
+					site_pv: Number(payload?.site_pv),
+					page_pv: Number(payload?.page_pv),
+				};
+
+				if (Object.values(values).some((value) => !Number.isFinite(value) || value < 0)) {
+					cleanup();
+					showError();
+					return;
+				}
+
+				for (const [name, value] of Object.entries(values)) {
+					const target = root.querySelector(`[data-counter-value="${name}"]`);
+					if (target) target.textContent = formatter.format(value);
+				}
+
+				settled = true;
+				setState('ready');
+				cleanup();
+			};
+
+			timeout = window.setTimeout(() => {
+				cleanup();
+				showError();
+			}, 6000);
+
+			script.async = true;
+			script.referrerPolicy = 'strict-origin-when-cross-origin';
+			script.src = `https://busuanzi.ibruce.info/busuanzi?jsonpCallback=${callbackName}`;
+			script.addEventListener('error', () => {
+				cleanup();
+				showError();
+			});
+			document.head.append(script);
+		};
+
+		if ('requestIdleCallback' in window) {
+			window.requestIdleCallback(loadCounter, { timeout: 1200 });
+		} else {
+			window.setTimeout(loadCounter, 0);
+		}
+	})();
+</script>

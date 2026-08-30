@@ -3,6 +3,13 @@ title: '参考文献格式规范（Word 版）｜按 GB/T 7714 写毕业论文�
 description: '面向毕业论文、专项申请书等 Word 写作场景的 GB/T 7714 参考文献统一规则与可复用模板。'
 pubDate: '2026-04-21'
 updatedDate: '2026-04-21'
+lang: 'zh-CN'
+topic: 'research-engineering'
+kind: 'reference'
+featured: true
+draft: false
+toc: true
+readingProgress: true
 tags:
   - 学术写作
   - 参考文献

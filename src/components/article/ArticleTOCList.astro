@@ -1,0 +1,40 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+	headings: MarkdownHeading[];
+}
+
+interface HeadingGroup {
+	heading: MarkdownHeading;
+	children: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const groups: HeadingGroup[] = [];
+
+for (const heading of headings) {
+	if (heading.depth === 2 || groups.length === 0) {
+		groups.push({ heading, children: [] });
+	} else {
+		groups.at(-1)?.children.push(heading);
+	}
+}
+---
+
+<ol class="article-toc__list">
+	{
+		groups.map(({ heading, children }) => (
+			<li>
+				<a data-toc-link href={`#${heading.slug}`}>{heading.text}</a>
+				{children.length > 0 && (
+					<ol>
+						{children.map((child) => (
+							<li><a data-toc-link href={`#${child.slug}`}>{child.text}</a></li>
+						))}
+					</ol>
+				)}
+			</li>
+		))
+	}
+</ol>

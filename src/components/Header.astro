@@ -1,45 +1,317 @@
 ---
 import HeaderLink from './HeaderLink.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import SearchDialog from './site/SearchDialog.astro';
 ---
 
-<header class="border-b border-line-soft/80 bg-canvas/90">
-	<nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-4 py-4 sm:px-6 lg:px-8">
-		<a href="/" class="min-w-0 flex-1 sm:flex-none">
-			<div class="flex flex-col gap-1">
-				<span class="eyebrow">Notes & Experiments</span>
-				<span class="text-base font-semibold tracking-[-0.03em] text-text">{SITE_TITLE}</span>
-				<span class="hidden text-sm text-muted lg:block">{SITE_DESCRIPTION}</span>
-			</div>
-		</a>
-		<div class="hidden min-w-0 flex-1 justify-center md:flex">
-			<div class="flex items-center gap-1 rounded-2xl border border-line-soft bg-white/78 p-1 shadow-[0_16px_30px_-26px_rgba(31,41,55,0.24)]">
-				<HeaderLink href="/">Home</HeaderLink>
-				<HeaderLink href="/blog">Blog</HeaderLink>
-				<HeaderLink href="/tags">Tags</HeaderLink>
-				<HeaderLink href="/about">About</HeaderLink>
-			</div>
-		</div>
-		<div class="ml-auto flex items-center gap-2">
+<a class="skip-link" href="#main-content" lang="en">Skip to content</a>
+
+<header class="site-header" data-site-header lang="en">
+	<div class="site-header__inner">
+		<a class="site-wordmark" href="/" aria-label="Kairong Li, home">Kairong Li</a>
+
+		<nav class="desktop-nav" aria-label="Primary navigation">
+			<HeaderLink href="/blog">Writing</HeaderLink>
+			<HeaderLink href="/archive">Archive</HeaderLink>
+			<HeaderLink href="/about">About</HeaderLink>
+		</nav>
+
+		<div class="site-actions">
+			<button
+				class="icon-button"
+				type="button"
+				aria-label="Search"
+				aria-haspopup="dialog"
+				aria-controls="site-search"
+				title="Search"
+				data-search-open
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<circle cx="11" cy="11" r="6.75"></circle>
+					<path d="m16 16 4 4"></path>
+				</svg>
+			</button>
+
 			<a
-				class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line-soft bg-white/84 text-muted shadow-[0_10px_24px_-20px_rgba(31,41,55,0.28)] transition hover:-translate-y-0.5 hover:text-text"
+				class="icon-button desktop-github"
 				href="https://github.com/LKRCharon"
 				target="_blank"
 				rel="noopener noreferrer"
+				aria-label="GitHub"
+				title="GitHub"
 			>
-				<span class="sr-only">GitHub</span>
-				<svg viewBox="0 0 16 16" aria-hidden="true" width="20" height="20"
-					><path
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path
 						fill="currentColor"
-						d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
-					></path></svg>
+						d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.05-.02-1.91-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .08 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.97a9.3 9.3 0 0 1 2.5.35c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.35 4.8-4.58 5.05.36.32.68.94.68 1.89 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.24 10.24 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z"
+					></path>
+				</svg>
 			</a>
+
+			<button
+				class="icon-button menu-button"
+				type="button"
+				aria-label="Open menu"
+				aria-expanded="false"
+				aria-controls="mobile-navigation"
+				title="Open menu"
+				data-menu-toggle
+			>
+				<svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M4 7.5h16M4 16.5h16"></path>
+				</svg>
+				<svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="m6 6 12 12M18 6 6 18"></path>
+				</svg>
+			</button>
 		</div>
-		<div class="flex w-full flex-wrap gap-2 md:hidden">
-			<HeaderLink href="/">Home</HeaderLink>
-			<HeaderLink href="/blog">Blog</HeaderLink>
-			<HeaderLink href="/tags">Tags</HeaderLink>
-			<HeaderLink href="/about">About</HeaderLink>
-		</div>
-	</nav>
+	</div>
+
+	<div class="mobile-sheet" id="mobile-navigation" data-mobile-nav hidden>
+		<nav class="mobile-nav" aria-label="Mobile navigation">
+			<HeaderLink href="/blog" mobile>Writing</HeaderLink>
+			<HeaderLink href="/archive" mobile>Archive</HeaderLink>
+			<HeaderLink href="/about" mobile>About</HeaderLink>
+			<a
+				class="mobile-github"
+				href="https://github.com/LKRCharon"
+				target="_blank"
+				rel="noopener noreferrer"
+				aria-label="GitHub"
+				title="GitHub"
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path
+						fill="currentColor"
+						d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.05-.02-1.91-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .08 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.97a9.3 9.3 0 0 1 2.5.35c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.35 4.8-4.58 5.05.36.32.68.94.68 1.89 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.24 10.24 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z"
+					></path>
+				</svg>
+			</a>
+		</nav>
+	</div>
 </header>
+
+<SearchDialog />
+
+<script>
+	import '../scripts/siteHeader';
+</script>
+
+<style>
+	.skip-link {
+		position: fixed;
+		top: 8px;
+		left: 12px;
+		z-index: 120;
+		padding: 9px 12px;
+		border: 1px solid var(--color-brand, var(--color-accent, #0066cc));
+		border-radius: 8px;
+		background: var(--color-surface, #fff);
+		color: var(--color-brand, var(--color-accent, #0066cc));
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1;
+		transform: translateY(-160%);
+		transition: transform 160ms ease-out;
+	}
+
+	.skip-link:focus {
+		transform: translateY(0);
+	}
+
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 100;
+		height: 56px;
+		border-bottom: 1px solid var(--color-border, var(--color-line-soft, #e5e5ea));
+		background: var(--color-canvas, #fbfbfc);
+		background: color-mix(in srgb, var(--color-canvas, #fbfbfc) 90%, transparent);
+	}
+
+	@supports (backdrop-filter: blur(1px)) {
+		.site-header {
+			backdrop-filter: saturate(160%) blur(16px);
+		}
+	}
+
+	.site-header__inner {
+		display: flex;
+		width: min(100%, calc(1180px + 40px));
+		height: 100%;
+		margin: 0 auto;
+		align-items: center;
+		padding: 0 20px;
+	}
+
+	.site-wordmark {
+		min-width: 0;
+		margin-right: auto;
+		color: var(--color-text, #1d1d1f);
+		font-size: 1.025rem;
+		font-weight: 650;
+		line-height: 1;
+		letter-spacing: 0;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.site-wordmark:hover {
+		color: var(--color-brand-hover, var(--color-accent-strong, #004f9e));
+	}
+
+	.site-wordmark:focus-visible,
+	.icon-button:focus-visible,
+	.mobile-github:focus-visible {
+		border-radius: 8px;
+		outline: 2px solid var(--color-focus, var(--color-accent, #0a84ff));
+		outline-offset: 2px;
+	}
+
+	.desktop-nav,
+	.desktop-github.icon-button {
+		display: none;
+	}
+
+	.site-actions {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 2px;
+	}
+
+	.icon-button,
+	.mobile-github {
+		display: inline-flex;
+		width: 44px;
+		height: 44px;
+		align-items: center;
+		justify-content: center;
+		padding: 0;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--color-text-secondary, var(--color-muted, #515154));
+		cursor: pointer;
+		transition:
+			color 140ms ease-out,
+			background-color 140ms ease-out;
+	}
+
+	.icon-button:hover,
+	.mobile-github:hover {
+		background: var(--color-surface-hover, var(--color-surface-soft, #f4f7fb));
+		color: var(--color-text, #1d1d1f);
+	}
+
+	.icon-button svg,
+	.mobile-github svg {
+		width: 19px;
+		height: 19px;
+	}
+
+	.icon-button svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.8;
+	}
+
+	.close-icon {
+		display: none;
+	}
+
+	.menu-button[aria-expanded='true'] .menu-icon {
+		display: none;
+	}
+
+	.menu-button[aria-expanded='true'] .close-icon {
+		display: block;
+	}
+
+	.mobile-sheet {
+		position: absolute;
+		top: 100%;
+		right: 0;
+		left: 0;
+		border-top: 1px solid var(--color-border, var(--color-line-soft, #e5e5ea));
+		border-bottom: 1px solid var(--color-border, var(--color-line-soft, #e5e5ea));
+		background: var(--color-surface, #fff);
+		box-shadow: 0 14px 32px rgb(29 29 31 / 9%);
+	}
+
+	.mobile-sheet[hidden] {
+		display: none;
+	}
+
+	.mobile-nav {
+		display: grid;
+		grid-template-columns: 1fr 44px;
+		width: min(100%, calc(1180px + 40px));
+		margin: 0 auto;
+		padding: 12px 20px 16px;
+	}
+
+	.mobile-nav :global(.header-link) {
+		grid-column: 1;
+	}
+
+	.mobile-github {
+		grid-row: 1 / span 3;
+		grid-column: 2;
+		align-self: center;
+	}
+
+	@media (min-width: 760px) {
+		.site-header {
+			height: 60px;
+		}
+
+		.site-header__inner {
+			width: min(100%, calc(1180px + 64px));
+			padding: 0 32px;
+		}
+
+		.site-wordmark {
+			width: 150px;
+			margin-right: 20px;
+		}
+
+		.desktop-nav {
+			display: flex;
+			min-width: 0;
+			align-self: stretch;
+			align-items: center;
+			gap: 4px;
+		}
+
+		.site-actions {
+			margin-left: auto;
+		}
+
+		.desktop-github.icon-button {
+			display: inline-flex;
+		}
+
+		.menu-button,
+		.mobile-sheet {
+			display: none;
+		}
+	}
+
+	@media (max-width: 359px) {
+		.site-header__inner,
+		.mobile-nav {
+			padding-right: 16px;
+			padding-left: 16px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.skip-link,
+		.icon-button,
+		.mobile-github {
+			transition: none;
+		}
+	}
+</style>

@@ -1,0 +1,234 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import EditorialPage from '../components/writing/EditorialPage.astro';
+import { SITE_TITLE } from '../consts';
+import { getTopic } from '../data/topics';
+import { formatMonthDay } from '../data/writing';
+
+const posts = (await getCollection('blog'))
+	.filter((post) => !post.data.draft)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const postsByYear = posts.reduce((groups, post) => {
+	const year = post.data.pubDate.getFullYear();
+	const entries = groups.get(year) ?? [];
+	entries.push(post);
+	groups.set(year, entries);
+	return groups;
+}, new Map<number, typeof posts>());
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Archive | ${SITE_TITLE}`} description="Writing in reverse chronological order." />
+	</head>
+	<body>
+		<Header />
+		<EditorialPage>
+			<header class="page-header">
+				<h1>Archive</h1>
+				<p>Writing in reverse chronological order.</p>
+			</header>
+
+			<div class="archive-groups">
+				{
+					[...postsByYear.entries()].map(([year, yearPosts]) => (
+						<section class="year-group" aria-labelledby={`year-${year}`}>
+							<h2 id={`year-${year}`}>{year}</h2>
+							<ol>
+								{yearPosts.map((post) => {
+									const topic = getTopic(post.data.topic);
+
+									return (
+										<li data-topic={post.data.topic}>
+											<a href={`/blog/${post.id}/`}>
+												<span class="archive-title" lang={post.data.lang}>{post.data.title}</span>
+												<time datetime={post.data.pubDate.toISOString()}>
+													{formatMonthDay(post.data.pubDate)}
+												</time>
+												<span class="archive-topic">{topic.label}</span>
+											</a>
+										</li>
+									);
+								})}
+							</ol>
+						</section>
+					))
+				}
+			</div>
+		</EditorialPage>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.page-header {
+		max-width: 48rem;
+		margin-bottom: clamp(2.75rem, 6vw, 4.5rem);
+	}
+
+	.page-header h1 {
+		margin: 0;
+		color: var(--color-text, #1d1d1f);
+		font-size: 2rem;
+		font-weight: 600;
+		line-height: 1.16;
+		letter-spacing: 0;
+	}
+
+	.page-header p {
+		margin: 0.85rem 0 0;
+		color: var(--color-text-secondary, var(--color-muted, #515154));
+		font-size: 1.0625rem;
+		line-height: 1.65;
+	}
+
+	.archive-groups {
+		display: grid;
+		gap: clamp(3rem, 6vw, 5rem);
+	}
+
+	.year-group {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.1rem 2.5rem;
+	}
+
+	.year-group h2 {
+		margin: 0;
+		color: var(--color-text, #1d1d1f);
+		font-size: 1.35rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.3;
+		letter-spacing: 0;
+	}
+
+	.year-group ol {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border-bottom: 1px solid var(--color-border, var(--color-line, #e5e5ea));
+		list-style: none;
+	}
+
+	.year-group li {
+		--archive-border: var(--color-border, var(--color-line, #e5e5ea));
+		--archive-text: var(--color-text, #1d1d1f);
+		--archive-secondary: var(--color-text-tertiary, var(--color-subtle, #6e6e73));
+		--archive-hover: var(--color-surface-hover, var(--color-surface-soft, #f4f7fb));
+		--archive-brand: var(--color-brand, var(--color-accent, #0066cc));
+		border-top: 1px solid var(--archive-border);
+	}
+
+	.year-group a {
+		display: grid;
+		grid-template-areas:
+			'title title'
+			'date topic';
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.4rem 1rem;
+		margin-inline: -0.65rem;
+		padding: 1rem 0.65rem;
+		color: var(--archive-text);
+		text-decoration: none;
+		transition:
+			background-color 140ms ease-out,
+			color 140ms ease-out;
+	}
+
+	.archive-title {
+		grid-area: title;
+		min-width: 0;
+		font-size: 1rem;
+		font-weight: 550;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	.year-group time,
+	.archive-topic {
+		color: var(--archive-secondary);
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.5;
+	}
+
+	.year-group time {
+		grid-area: date;
+	}
+
+	.archive-topic {
+		grid-area: topic;
+		color: var(--topic-color, var(--archive-secondary));
+		font-weight: 600;
+		text-align: right;
+	}
+
+	.year-group li[data-topic='agent-systems'] {
+		--topic-color: #7655b5;
+	}
+
+	.year-group li[data-topic='systems-infrastructure'] {
+		--topic-color: #1d63ad;
+	}
+
+	.year-group li[data-topic='algorithms'] {
+		--topic-color: #087f8c;
+	}
+
+	.year-group li[data-topic='research-engineering'] {
+		--topic-color: #996515;
+	}
+
+	.year-group li[data-topic='tools-design'] {
+		--topic-color: #39744b;
+	}
+
+	.year-group a:focus-visible {
+		outline: 2px solid var(--color-focus, #0a84ff);
+		outline-offset: -2px;
+	}
+
+	@media (hover: hover) {
+		.year-group a:hover {
+			background: var(--archive-hover);
+			color: var(--archive-brand);
+		}
+	}
+
+	@media (min-width: 48rem) {
+		.page-header h1 {
+			font-size: 2.625rem;
+		}
+
+		.year-group a {
+			grid-template-areas: 'date title topic';
+			grid-template-columns: 5.5rem minmax(0, 1fr) 11rem;
+			align-items: baseline;
+			gap: 1.5rem;
+		}
+	}
+
+	@media (min-width: 60rem) {
+		.year-group {
+			grid-template-columns: 6.5rem minmax(0, 1fr);
+		}
+
+		.year-group h2 {
+			position: sticky;
+			top: 5rem;
+			align-self: start;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.year-group a {
+			transition-duration: 0.01ms;
+		}
+	}
+</style>

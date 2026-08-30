@@ -1,13 +1,13 @@
 ---
-import BaseHead from '../../components/BaseHead.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
-import { SITE_TITLE } from '../../consts';
 import { getCollection } from 'astro:content';
-import TagBadge from '../../components/TagBadge.astro';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import EditorialPage from '../../components/writing/EditorialPage.astro';
+import { SITE_TITLE } from '../../consts';
 import { normalizeTag, tagToSlug } from '../../utils/tags';
 
-const posts = await getCollection('blog');
+const posts = (await getCollection('blog')).filter((post) => !post.data.draft);
 const tagCounts = new Map<string, number>();
 
 for (const post of posts) {
@@ -20,43 +20,136 @@ for (const post of posts) {
 
 const tags = [...tagCounts.entries()]
 	.map(([tag, count]) => ({ tag, count, slug: tagToSlug(tag) }))
-	.sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'zh-CN'));
+	.sort((a, b) => a.tag.localeCompare(b.tag, 'en'));
+const getTagLanguage = (tag: string) => (/\p{Script=Han}/u.test(tag) ? 'zh-CN' : 'en');
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={`Tags | ${SITE_TITLE}`} description="Browse posts by tags" />
+		<BaseHead title={`Tags | ${SITE_TITLE}`} description="Browse writing by keyword." />
 	</head>
 	<body>
 		<Header />
-		<main class="page-shell space-y-6">
-			<section class="border-y border-line-soft/80 py-8 sm:py-10">
-				<p class="eyebrow">Taxonomy</p>
-				<div class="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-					<div class="space-y-3">
-						<h1 class="section-heading">Tags</h1>
-						<p class="section-subtitle max-w-3xl">
-							Browse the archive through recurring topics, tooling clusters, and long-lived themes.
-						</p>
-					</div>
-					<span class="meta-pill">{tags.length} tags</span>
-				</div>
-			</section>
+		<EditorialPage width="reading">
+			<header class="page-header">
+				<h1>Tags</h1>
+				<p>Browse writing by keyword.</p>
+			</header>
+
 			{
 				tags.length > 0 ? (
-					<ul class="flex list-none flex-wrap gap-3 border-y border-line-soft py-6 sm:py-8">
-						{tags.map((item) => (
+					<ul class="tag-index">
+						{tags.map(({ tag, count, slug }) => (
 							<li>
-								<TagBadge tag={item.tag} href={`/tags/${item.slug}/`} count={item.count} />
+								<a href={`/tags/${slug}/`}>
+									<span lang={getTagLanguage(tag)}>{tag}</span>
+									<span class="tag-count">{count === 1 ? '1 post' : `${count} posts`}</span>
+								</a>
 							</li>
 						))}
 					</ul>
 				) : (
-					<section class="border-y border-line-soft py-6 text-muted sm:py-8">No tags yet.</section>
+					<p class="empty-state">No tags yet.</p>
 				)
 			}
-		</main>
+		</EditorialPage>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	.page-header {
+		margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+	}
+
+	.page-header h1 {
+		margin: 0;
+		color: var(--color-text, #1d1d1f);
+		font-size: 2rem;
+		font-weight: 600;
+		line-height: 1.16;
+		letter-spacing: 0;
+	}
+
+	.page-header p {
+		margin: 0.85rem 0 0;
+		color: var(--color-text-secondary, var(--color-muted, #515154));
+		font-size: 1.0625rem;
+		line-height: 1.65;
+	}
+
+	.tag-index {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		margin: 0;
+		padding: 0;
+		border-bottom: 1px solid var(--color-border, var(--color-line, #e5e5ea));
+		list-style: none;
+	}
+
+	.tag-index li {
+		min-width: 0;
+		border-top: 1px solid var(--color-border, var(--color-line, #e5e5ea));
+	}
+
+	.tag-index a {
+		display: flex;
+		min-height: 3.5rem;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-inline: -0.65rem;
+		padding: 0.75rem 0.65rem;
+		color: var(--color-text, #1d1d1f);
+		font-size: 0.98rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition:
+			background-color 140ms ease-out,
+			color 140ms ease-out;
+	}
+
+	.tag-count {
+		flex: 0 0 auto;
+		color: var(--color-text-tertiary, var(--color-subtle, #6e6e73));
+		font-size: 0.8125rem;
+		font-weight: 400;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.tag-index a:focus-visible {
+		outline: 2px solid var(--color-focus, #0a84ff);
+		outline-offset: -2px;
+	}
+
+	.empty-state {
+		padding-block: 1.5rem;
+		border-block: 1px solid var(--color-border, var(--color-line, #e5e5ea));
+		color: var(--color-text-secondary, var(--color-muted, #515154));
+	}
+
+	@media (hover: hover) {
+		.tag-index a:hover {
+			background: var(--color-surface-hover, var(--color-surface-soft, #f4f7fb));
+			color: var(--color-brand, var(--color-accent, #0066cc));
+		}
+	}
+
+	@media (min-width: 44rem) {
+		.page-header h1 {
+			font-size: 2.625rem;
+		}
+
+		.tag-index {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: 2rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tag-index a {
+			transition-duration: 0.01ms;
+		}
+	}
+</style>

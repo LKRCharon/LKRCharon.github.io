@@ -1,0 +1,115 @@
+---
+import FormattedDate from '../FormattedDate.astro';
+import { tagToSlug } from '../../utils/tags';
+import { isSameCalendarDate } from './articleUtils';
+
+interface Props {
+	pubDate: Date;
+	updatedDate?: Date;
+	readingMinutes: number;
+	tags?: string[];
+	lang: string;
+}
+
+const { pubDate, updatedDate, readingMinutes, tags = [], lang } = Astro.props;
+const selectedTags = tags.slice(0, 3);
+const showUpdatedDate = updatedDate && !isSameCalendarDate(pubDate, updatedDate);
+---
+
+<div class="article-meta" lang="en">
+	<div class="article-meta__dates" aria-label="Article details">
+		<span><span class="article-meta__label">Published</span> <FormattedDate date={pubDate} /></span>
+		{
+			showUpdatedDate && (
+				<>
+					<span class="article-meta__separator" aria-hidden="true">·</span>
+					<span><span class="article-meta__label">Updated</span> <FormattedDate date={updatedDate} /></span>
+				</>
+			)
+		}
+		<span class="article-meta__separator" aria-hidden="true">·</span>
+		<span>{readingMinutes} min read</span>
+	</div>
+	{
+		selectedTags.length > 0 && (
+			<ul class="article-meta__tags" aria-label="Article tags" lang={lang}>
+				{selectedTags.map((tag) => (
+					<li>
+						<a href={`/tags/${tagToSlug(tag)}/`}>{tag}</a>
+					</li>
+				))}
+			</ul>
+		)
+	}
+</div>
+
+<style>
+	.article-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3, 12px) var(--space-5, 24px);
+		color: var(--article-text-secondary);
+		font-size: 0.8125rem;
+		line-height: 1.5;
+	}
+
+	.article-meta__dates,
+	.article-meta__tags {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 5px 8px;
+	}
+
+	.article-meta__label {
+		color: var(--article-text-tertiary);
+	}
+
+	.article-meta__separator {
+		color: var(--article-border-strong);
+	}
+
+	.article-meta__tags {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.article-meta__tags li {
+		display: flex;
+		align-items: center;
+	}
+
+	.article-meta__tags li + li::before {
+		margin-right: 8px;
+		color: var(--article-border-strong);
+		content: '/';
+	}
+
+	.article-meta__tags a {
+		color: var(--article-text-secondary);
+		text-decoration: underline;
+		text-decoration-color: transparent;
+		text-underline-offset: 3px;
+		transition:
+			color 140ms ease-out,
+			text-decoration-color 140ms ease-out;
+	}
+
+	.article-meta__tags a:hover {
+		color: var(--article-brand);
+		text-decoration-color: currentColor;
+	}
+
+	@media (max-width: 639px) {
+		.article-meta {
+			align-items: flex-start;
+			font-size: 0.8rem;
+		}
+
+		.article-meta__tags {
+			flex-basis: 100%;
+		}
+	}
+</style>

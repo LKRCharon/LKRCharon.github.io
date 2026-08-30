@@ -34,6 +34,10 @@ npm run preview
 
 构建产物位于 `dist/`。
 
+## 收藏
+
+- 设计参考（DESIGN.md）：[https://getdesign.md/](https://getdesign.md/)
+
 ## Write a New Post
 
 在 `src/content/blog/` 下新建 `.md` 或 `.mdx` 文件。

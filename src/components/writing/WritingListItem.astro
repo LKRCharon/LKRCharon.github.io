@@ -1,0 +1,256 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getTopic } from '../../data/topics';
+import { estimateReadingMinutes, formatFullDate, isLaterDate } from '../../data/writing';
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+	variant?: 'featured' | 'standard' | 'compact';
+	headingLevel?: 'h2' | 'h3';
+}
+
+const { post, variant = 'standard', headingLevel = 'h2' } = Astro.props;
+const Heading = headingLevel;
+const topic = getTopic(post.data.topic);
+const readingMinutes = estimateReadingMinutes(post.body);
+const visibleTags = post.data.tags.slice(0, 2);
+const hasMeaningfulUpdate = isLaterDate(post.data.updatedDate, post.data.pubDate);
+---
+
+<article class:list={['writing-item', `writing-item--${variant}`]} data-topic={post.data.topic}>
+	<a class="writing-link" href={`/blog/${post.id}/`}>
+		{
+			variant === 'compact' ? (
+				<>
+					<Heading class="compact-title" lang={post.data.lang}>{post.data.title}</Heading>
+					<time class="compact-date" datetime={post.data.pubDate.toISOString()}>
+						{formatFullDate(post.data.pubDate)}
+					</time>
+					<span class="compact-topic">{topic.label}</span>
+				</>
+			) : (
+				<>
+					<div class="metadata" aria-label="Article details">
+						<span class="topic-label">{topic.label}</span>
+						<span class="separator" aria-hidden="true">·</span>
+						<time datetime={post.data.pubDate.toISOString()}>{formatFullDate(post.data.pubDate)}</time>
+						<span class="separator" aria-hidden="true">·</span>
+						<span>{readingMinutes} min read</span>
+						{hasMeaningfulUpdate && (
+							<>
+								<span class="separator" aria-hidden="true">·</span>
+								<span>Updated {formatFullDate(post.data.updatedDate)}</span>
+							</>
+						)}
+					</div>
+					<Heading class="writing-title" lang={post.data.lang}>{post.data.title}</Heading>
+					<p class="writing-description" lang={post.data.lang}>{post.data.description}</p>
+					{visibleTags.length > 0 && (
+						<ul class="tag-list" aria-label="Tags" lang={post.data.lang}>
+							{visibleTags.map((tag) => (
+								<li>{tag}</li>
+							))}
+						</ul>
+					)}
+				</>
+			)
+		}
+	</a>
+</article>
+
+<style>
+	.writing-item {
+		--item-text: var(--color-text, #1d1d1f);
+		--item-secondary: var(--color-text-secondary, var(--color-muted, #515154));
+		--item-tertiary: var(--color-text-tertiary, var(--color-subtle, #6e6e73));
+		--item-border: var(--color-border, var(--color-line, #e5e5ea));
+		--item-border-soft: var(--color-border-strong, var(--color-line-soft, #d2d2d7));
+		--item-hover: var(--color-surface-hover, var(--color-surface-soft, #f4f7fb));
+		--item-brand: var(--color-brand, var(--color-accent, #0066cc));
+		border-top: 1px solid var(--item-border);
+	}
+
+	.writing-link {
+		display: block;
+		margin-inline: -0.75rem;
+		padding: clamp(1.5rem, 3.2vw, 2.15rem) 0.75rem;
+		color: var(--item-text);
+		text-decoration: none;
+		transition:
+			background-color 140ms ease-out,
+			color 140ms ease-out;
+	}
+
+	.metadata {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.5rem;
+		margin-bottom: 0.65rem;
+		color: var(--item-tertiary);
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.5;
+	}
+
+	.topic-label,
+	.compact-topic {
+		color: var(--topic-color, var(--item-secondary));
+		font-weight: 600;
+	}
+
+	.separator {
+		color: var(--item-border-soft);
+	}
+
+	.writing-title,
+	.compact-title {
+		margin: 0;
+		color: var(--item-text);
+		font-size: 1.22rem;
+		font-weight: 600;
+		line-height: 1.32;
+		letter-spacing: 0;
+		text-wrap: pretty;
+		transition: color 140ms ease-out;
+	}
+
+	.writing-description {
+		max-width: 72ch;
+		margin: 0.7rem 0 0;
+		color: var(--item-secondary);
+		font-size: 0.98rem;
+		line-height: 1.7;
+	}
+
+	.tag-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		margin: 1rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tag-list li {
+		padding: 0.18rem 0.45rem;
+		border: 1px solid var(--item-border);
+		border-radius: 5px;
+		color: var(--item-secondary);
+		font-size: 0.75rem;
+		line-height: 1.4;
+	}
+
+	.writing-item--featured .writing-title {
+		font-size: 1.35rem;
+	}
+
+	.writing-item--compact .writing-link {
+		display: grid;
+		grid-template-areas:
+			'title title'
+			'date topic';
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.4rem 1.5rem;
+		padding-block: 1.1rem;
+	}
+
+	.compact-title {
+		grid-area: title;
+		font-size: 1rem;
+		line-height: 1.45;
+	}
+
+	.compact-date,
+	.compact-topic {
+		color: var(--item-tertiary);
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.5;
+	}
+
+	.compact-date {
+		grid-area: date;
+	}
+
+	.compact-topic {
+		grid-area: topic;
+		justify-self: end;
+		color: var(--topic-color, var(--item-secondary));
+	}
+
+	.writing-item[data-topic='agent-systems'] {
+		--topic-color: #7655b5;
+	}
+
+	.writing-item[data-topic='systems-infrastructure'] {
+		--topic-color: #1d63ad;
+	}
+
+	.writing-item[data-topic='algorithms'] {
+		--topic-color: #087f8c;
+	}
+
+	.writing-item[data-topic='research-engineering'] {
+		--topic-color: #996515;
+	}
+
+	.writing-item[data-topic='tools-design'] {
+		--topic-color: #39744b;
+	}
+
+	@media (hover: hover) {
+		.writing-link:hover {
+			background: var(--item-hover);
+			color: var(--item-brand);
+		}
+
+		.writing-link:hover .writing-title,
+		.writing-link:hover .compact-title {
+			color: var(--item-brand);
+		}
+	}
+
+	.writing-link:focus-visible {
+		outline: 2px solid var(--color-focus, #0a84ff);
+		outline-offset: -2px;
+		background: var(--item-hover);
+	}
+
+	@media (min-width: 44rem) {
+		.writing-title {
+			font-size: 1.48rem;
+		}
+
+		.writing-item--featured .writing-title {
+			font-size: 1.68rem;
+		}
+
+		.writing-item--compact .writing-link {
+			grid-template-areas: 'date title topic';
+			grid-template-columns: 8.5rem minmax(0, 1fr) 11rem;
+			align-items: baseline;
+		}
+
+		.compact-date {
+			grid-area: date;
+		}
+
+		.compact-title {
+			grid-area: title;
+		}
+
+		.compact-topic {
+			grid-area: topic;
+			text-align: right;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.writing-link,
+		.writing-title,
+		.compact-title {
+			transition-duration: 0.01ms;
+		}
+	}
+</style>

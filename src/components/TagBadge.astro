@@ -1,5 +1,5 @@
 ---
-import { getTagBadgeStyle, tagToSlug } from '../utils/tags';
+import { tagToSlug } from '../utils/tags';
 
 interface Props {
 	tag: string;
@@ -9,39 +9,27 @@ interface Props {
 	size?: 'sm' | 'md';
 }
 
-const { tag, count, href = `/tags/${tagToSlug(tag)}/`, showHash = true, size = 'sm' } = Astro.props;
+const { tag, count, href = `/tags/${tagToSlug(tag)}/`, showHash = false, size = 'sm' } = Astro.props;
 const label = showHash ? `#${tag}` : tag;
-const style = getTagBadgeStyle(tag);
 ---
 
 <a
 	class:list={[
-		'inline-flex items-center justify-center gap-2 border border-gray-950/10 bg-white text-gray-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition hover:border-gray-950/15 hover:bg-gray-50 hover:text-gray-950',
+		'inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-surface-soft text-muted transition hover:border-border-strong hover:bg-surface hover:text-text',
 		size === 'md'
-			? 'min-h-10 rounded-full px-3.5 text-[0.95rem] font-medium'
-			: 'min-h-9 rounded-full px-3 text-[0.84rem] font-medium',
+			? 'min-h-9 px-3 text-[0.875rem] font-medium'
+			: 'min-h-8 px-2.5 text-[0.78rem] font-medium',
 	]}
 	href={href}
-	style={style}
 >
 	<span
-		class:list={[
-			'shrink-0 self-center rounded-full bg-[var(--tag-dot-color)]',
-			size === 'md' ? 'size-2.5' : 'size-2',
-		]}
-		aria-hidden="true"
-	></span>
-	<span
-		class:list={[
-			'inline-flex items-center self-center whitespace-nowrap leading-none tracking-[-0.02em] text-current',
-			size === 'md' ? 'translate-y-[-0.5px]' : 'translate-y-[-0.25px]',
-		]}
+		class="inline-flex items-center self-center whitespace-nowrap leading-none text-current"
 	>
-		{tag}
+		{label}
 	</span>
 	{
 		count !== undefined && (
-			<span class="inline-flex min-h-5 items-center rounded-full bg-gray-950/5 px-1.5 py-0.5 text-[0.7rem] font-semibold text-gray-600">
+			<span class="inline-flex items-center text-[0.72rem] font-medium text-subtle">
 				{count}
 			</span>
 		)

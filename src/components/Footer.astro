@@ -1,27 +1,92 @@
 ---
-const today = new Date();
+import VisitorCounter from './VisitorCounter.astro';
+
+const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-line-soft/80">
-	<div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8">
-		<div class="space-y-2">
-			<p class="eyebrow">LKRCharon</p>
-			<p class="max-w-xl text-sm leading-6 text-muted">
-				Writing about distributed systems, programming, research workflows, and the small tools that
-				make serious work calmer.
-			</p>
-			<p class="text-sm text-subtle">&copy; {today.getFullYear()} LKRCharon. All rights reserved.</p>
+<footer class="site-footer" lang="en">
+	<div class="site-footer__inner">
+		<div class="site-footer__meta">
+			<p>&copy; {year} Kairong Li</p>
+			<nav aria-label="Footer links">
+				<a href="https://github.com/LKRCharon" target="_blank" rel="noopener noreferrer">GitHub</a>
+				<a href="/rss.xml">RSS</a>
+				<a href="https://astro.build" target="_blank" rel="noopener noreferrer">Built with Astro</a>
+			</nav>
 		</div>
-		<div class="flex flex-wrap gap-2">
-			<a
-				class="text-link-chip"
-				href="https://github.com/LKRCharon"
-				target="_blank"
-				rel="noopener noreferrer"
-			>
-				GitHub
-			</a>
-			<a class="text-link-chip" href="/rss.xml">RSS</a>
+		<div class="site-footer__counter">
+			<VisitorCounter />
 		</div>
 	</div>
 </footer>
+
+<style>
+	.site-footer {
+		border-top: 1px solid var(--color-border, var(--color-line-soft, #e5e5ea));
+		background: var(--color-canvas, #fbfbfc);
+	}
+
+	.site-footer__inner {
+		width: min(100%, calc(1180px + 40px));
+		margin: 0 auto;
+		padding: 24px 20px 28px;
+	}
+
+	.site-footer__meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px 24px;
+		color: var(--color-text-tertiary, var(--color-subtle, #6e6e73));
+		font-size: 0.8125rem;
+		line-height: 1.5;
+	}
+
+	.site-footer__meta p {
+		margin: 0;
+	}
+
+	.site-footer__meta nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 20px;
+	}
+
+	.site-footer__meta a {
+		color: var(--color-text-secondary, var(--color-muted, #515154));
+		font-weight: 500;
+		text-decoration: none;
+		transition: color 140ms ease-out;
+	}
+
+	.site-footer__meta a:hover {
+		color: var(--color-brand-hover, var(--color-accent-strong, #004f9e));
+	}
+
+	.site-footer__meta a:focus-visible {
+		border-radius: 4px;
+		outline: 2px solid var(--color-focus, var(--color-accent, #0a84ff));
+		outline-offset: 3px;
+	}
+
+	.site-footer__counter {
+		margin-top: 16px;
+		padding-top: 16px;
+		border-top: 1px solid var(--color-border, var(--color-line-soft, #e5e5ea));
+	}
+
+	@media (min-width: 760px) {
+		.site-footer__inner {
+			width: min(100%, calc(1180px + 64px));
+			padding: 28px 32px 32px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.site-footer__meta a {
+			transition: none;
+		}
+	}
+</style>

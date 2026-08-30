@@ -40,27 +40,24 @@ const { sections } = Astro.props;
 <style>
 	.palette-catalog {
 		display: grid;
-		gap: 1.5rem;
+		gap: 2.5rem;
 	}
 	.palette-section {
-		border-top: 1px solid rgb(var(--gray-light));
-		padding-top: 1.2rem;
+		border-top: 1px solid var(--color-line);
+		padding-top: 1.5rem;
 	}
 	.palette-section h2 {
-		margin-bottom: 0.8rem;
+		margin-bottom: 1rem;
 	}
 	.group-list {
-		display: grid;
-		gap: 0.8rem;
+		border-top: 1px solid var(--color-line-soft);
 	}
 	.group-card {
-		border: 1px solid rgb(var(--gray-light));
-		border-radius: 12px;
-		padding: 0.8rem;
-		background: #fff;
+		padding: 1.1rem 0;
+		border-bottom: 1px solid var(--color-line-soft);
 	}
 	.group-card h3 {
-		margin-bottom: 0.7rem;
+		margin-bottom: 0.8rem;
 		font-size: 1rem;
 	}
 	.palette-list {
@@ -78,7 +75,7 @@ const { sections } = Astro.props;
 	}
 	.chip {
 		display: block;
-		border-radius: 8px;
+		border-radius: 3px;
 		height: 26px;
 		border: 1px solid rgba(0, 0, 0, 0.08);
 	}
@@ -86,11 +83,11 @@ const { sections } = Astro.props;
 		margin: 0;
 		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 		font-size: 0.82rem;
-		color: rgb(var(--gray));
+		color: var(--color-muted);
 	}
 	@media (max-width: 720px) {
 		.group-card {
-			padding: 0.72rem;
+			padding: 1rem 0;
 		}
 		.chips {
 			grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));

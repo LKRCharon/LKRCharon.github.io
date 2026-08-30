@@ -1,0 +1,67 @@
+<figure class="interactive-figure" data-catalan-reflection>
+	<figcaption class="figure-caption">反射前缀：从非法路径到普通路径</figcaption>
+	<div class="figure-toolbar" lang="en">
+		<span class="text-sm font-medium text-muted">RUURRU</span>
+		<button
+			type="button"
+			class="figure-command-button"
+			data-reflect
+			aria-pressed="false"
+		>
+			Reflect path
+		</button>
+	</div>
+	<div
+		class="figure-chart"
+		data-chart
+		role="img"
+		tabindex="0"
+		lang="en"
+		aria-label="Loading the reflection diagram"
+	>
+		<span class="figure-loading" data-chart-loading>Loading chart...</span>
+	</div>
+	<div class="figure-readout" lang="en">
+		<span>Axis: y = x + 1</span>
+		<span data-chart-status>Invalid path RUURRU; first crossing P = (1, 2).</span>
+	</div>
+	<noscript lang="en">The prefix through P = (1, 2) reflects to a path starting at (-1, 1).</noscript>
+</figure>
+
+<script>
+	function prepareReflectionFigures() {
+		document.querySelectorAll<HTMLElement>('[data-catalan-reflection]').forEach((root) => {
+			if (root.dataset.loaderAttached === 'true') return;
+			root.dataset.loaderAttached = 'true';
+
+			const load = async () => {
+				try {
+					const { mountCatalanReflection } = await import('../scripts/catalanCharts');
+					mountCatalanReflection(root);
+				} catch {
+					root.querySelector('[data-chart-loading]')?.remove();
+					const status = root.querySelector<HTMLElement>('[data-chart-status]');
+					if (status) status.textContent = 'Interactive figure unavailable.';
+				}
+			};
+
+			if (!('IntersectionObserver' in window)) {
+				void load();
+				return;
+			}
+
+			const observer = new IntersectionObserver(
+				(entries) => {
+					if (!entries.some((entry) => entry.isIntersecting)) return;
+					observer.disconnect();
+					void load();
+				},
+				{ rootMargin: '180px' },
+			);
+			observer.observe(root);
+		});
+	}
+
+	prepareReflectionFigures();
+	document.addEventListener('astro:page-load', prepareReflectionFigures);
+</script>

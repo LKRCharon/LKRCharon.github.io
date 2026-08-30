@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "deploy:seoul": "./scripts/deploy-seoul.sh",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -14,6 +15,10 @@
     "@astrojs/sitemap": "^3.7.2",
     "@tailwindcss/vite": "^4.2.2",
     "astro": "^6.1.7",
+    "echarts": "^6.1.0",
+    "katex": "^0.18.4",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
     "sharp": "^0.34.5",
     "tailwindcss": "^4.2.2"
   }
