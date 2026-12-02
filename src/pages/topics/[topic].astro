@@ -1,0 +1,87 @@
+---
+import { type CollectionEntry, getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import EditorialPage from '../../components/writing/EditorialPage.astro';
+import WritingListItem from '../../components/writing/WritingListItem.astro';
+import { SITE_TITLE } from '../../consts';
+import { TOPICS, getTopic, type TopicSlug } from '../../data/topics';
+
+interface TopicPageProps {
+	topic: TopicSlug;
+	posts: CollectionEntry<'blog'>[];
+}
+
+export async function getStaticPaths() {
+	const posts = (await getCollection('blog')).filter((post) => !post.data.draft);
+	return Object.keys(TOPICS)
+		.map((topic) => ({
+			params: { topic },
+			props: {
+				topic,
+				posts: posts
+					.filter((post) => post.data.topic === topic)
+					.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+			},
+		}))
+		.filter(({ props }) => props.posts.length > 0);
+}
+
+const { topic, posts } = Astro.props as TopicPageProps;
+const category = getTopic(topic);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`${category.label} | ${SITE_TITLE}`} description={`Writing in ${category.label}.`} />
+	</head>
+	<body>
+		<Header />
+		<EditorialPage class="topic-page">
+			<header class="page-header">
+				<a class="back-link" href="/topics/">Categories</a>
+				<h1>{category.label}</h1>
+			</header>
+			<ol class="writing-list" aria-label={`${category.label} posts`}>
+				{posts.map((post) => (
+					<li><WritingListItem post={post} variant="standard" headingLevel="h2" /></li>
+				))}
+			</ol>
+		</EditorialPage>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.page-header {
+		margin-bottom: 1.2rem;
+	}
+
+	.back-link {
+		display: inline-block;
+		margin-bottom: 5px;
+		color: var(--color-brand);
+		font-size: 0.78rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.back-link:hover {
+		color: var(--color-brand-hover);
+	}
+
+	h1 {
+		font-size: 1.45rem;
+		font-weight: 600;
+	}
+
+	.writing-list {
+		display: grid;
+		gap: 18px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+</style>

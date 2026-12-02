@@ -1,315 +1,75 @@
 # Design Brief
 
-This document distills the design language of Tailwind Plus UI Kit / Catalyst into reusable style guidance for this blog. It is not a copy of their components or layouts. It captures transferable design principles only.
+This brief adapts the default Icarus theme for an Astro writing site. It records the layout and visual system used by this project; the implementation uses Astro components and does not copy Icarus source files.
 
-## Source
+## Reference
 
-- Reference: [Tailwind Plus UI Kit / Catalyst](https://tailwindcss.com/plus/ui-kit)
-- Accessed: 2026-04-21
-- Source type: frontend
-- Distillation goal: extract the visual system, interaction tone, and component logic into a reusable internal design brief
+- Theme: [Hexo Theme Icarus](https://github.com/ppoffice/hexo-theme-icarus)
+- Demo: [Icarus Theme Demo](https://ppoffice.github.io/hexo-theme-icarus/)
+- Source license: MIT, copyright PPOffice (2020)
+- Inspected: 2026-11-30
+- Variant: default light appearance, with the dark appearance adapted from the same theme
 
 ## Style Card
 
 ```yaml
-style_name: catalyst-application-minimal-v1
+style_name: icarus-blog-v1
 source_type: frontend
 usage_domain:
-  - blog
-  - docs
-  - frontend
-metadata:
-  version: v1
-  created_at: "2026-04-21"
+  - personal blog
+  - technical writing
 layout:
   density: medium
-  whitespace: medium
-  alignment: grid
-  composition: restrained and modular
+  alignment: three-column editorial grid
+  composition: author sidebar, article stream, utility sidebar
 typography:
-  title_weight: semibold
-  label_size_ratio: 0.92
-  body_size_ratio: 1.00
-  meta_size_ratio: 0.86
+  body: compact sans-serif with comfortable reading line-height
+  headings: charcoal, medium weight, sentence case
+  metadata: small, muted, tabular dates
 color:
-  palette_type: neutral-first with restrained accents
+  palette_type: pale neutral canvas with white panels and blue links
   accent_count: 1
-  contrast: medium-high
+  contrast: high for text, restrained for decoration
 shape:
-  corner_radius: medium
-  line_width: thin
-  marker_style: none
+  corner_radius: 3-4px
+  line_width: 1px
+  marker_style: compact counts and taxonomy links
 impression:
-  - precise
-  - professional
-  - calm
-  - modern
-  - product-grade
-dos:
-  - use tinted neutrals instead of stark black and white
-  - keep hierarchy clear through spacing before decoration
-  - use subtle depth with borders and soft shadows
-  - make controls feel compact but not cramped
-  - let accent color appear mainly in states and small emphasis
-donts:
-  - avoid loud gradients as the primary visual identity
-  - avoid oversized rounded blobs and playful consumer-app styling
-  - avoid flat, borderless interfaces with weak hierarchy
-  - avoid heavy shadow stacks or glassmorphism
-notes: >
-  The reference balances utility, polish, and calm visual confidence. It is
-  intentionally not flashy. Most of its appeal comes from disciplined spacing,
-  crisp typography, and restrained surfaces.
+  - familiar
+  - content-led
+  - practical
+  - crisp
+  - quietly colorful
 ```
 
-## Summary
+## Layout
 
-The Tailwind Plus UI Kit aesthetic can be described as `professional application minimalism`.
+- Use a slim white navigation bar across the viewport.
+- On wide screens, place author information and categories at the left, the main page in the center, and recent posts, archives, and tags at the right.
+- On article pages, keep the author sidebar and give the reading column more room; place the table of contents beside the prose where there is enough width.
+- On tablet screens, retain the author sidebar and center column. On phones, prioritize the article stream and keep navigation, search, categories, tags, archives, and theme controls available from the header or page content.
+- Keep the main page width bounded. Preserve natural content height instead of stretching sparse pages to fill the viewport.
 
-It sits in a very specific middle ground:
+## Visual Language
 
-- cleaner than many SaaS dashboards that rely on color and gradients for energy
-- warmer and softer than strict enterprise admin panels
-- more structured than editorial or portfolio sites
-- more polished than default Tailwind demo styling
+- Use a pale gray page canvas, white content panels, charcoal text, hairline borders, and a clear medium-blue link and action color.
+- Keep surfaces square and compact. Use a restrained shadow to separate white panels from the canvas.
+- Put genuine article artwork above the title and metadata. Use the article's actual title, excerpt, category, date, reading time, and tags to identify the entry.
+- Use small square image crops in the recent-post widget, count blocks for categories and archives, and simple tag links for taxonomy.
+- Keep body copy left aligned. Make article headings distinct through size and spacing, not decorative rules or extra text.
+- Support both light and dark appearance with the same spacing, borders, and component structure.
 
-The key idea is:
+## Interaction
 
-> Calm, high-trust interfaces built from clear hierarchy, restrained surfaces, and compact interaction patterns.
+- Keep primary navigation visible on desktop and expose it through the mobile menu on smaller screens.
+- Preserve keyboard-accessible search, visible focus, article table of contents, reading progress, and previous/next article links.
+- Provide a direct light/dark toggle and a back-to-top control for long pages.
+- Respect reduced-motion preferences and keep hover motion limited to a small image-scale or color change.
 
-## Visual DNA
+## Copy Rules
 
-### 1. Neutral-first canvas
+Follow the project-level rules in `AGENTS.md` for every frontend task. Avoid redundant subtitles, helper text, and explanatory filler. Article excerpts and metadata remain when they help readers choose or identify a post.
 
-The visual system is dominated by near-white backgrounds, soft gray surfaces, and tinted neutral borders. Accent color is present, but it is not used everywhere.
+## Transfer Brief
 
-Signals:
-
-- background stays very light
-- cards and panels are separated more by border and tone than by big shadows
-- neutral grays are slightly tinted, not dead flat
-- accent color is reserved for links, focus states, active items, badges, and small highlights
-
-Transfer rule:
-
-- default every page to a neutral canvas first
-- add color in controlled, local places
-- if a screen still works in grayscale, the hierarchy is probably correct
-
-### 2. Structured, modular layout
-
-Catalyst feels system-driven. Its layouts look assembled from disciplined modules rather than freeform art direction.
-
-Signals:
-
-- consistent gutters and grid alignment
-- repeated internal spacing units
-- predictable vertical rhythm
-- panels, tables, forms, and navigation are aligned to a shared spatial system
-
-Transfer rule:
-
-- prefer modular spacing over expressive asymmetry for app-like pages
-- keep container widths disciplined
-- align edges aggressively; visual calm comes from rhythm
-
-### 3. Crisp typography over decorative styling
-
-Typography carries more of the design than ornament does.
-
-Signals:
-
-- semibold headings rather than extra-bold hero typography
-- compact labels and metadata
-- readable body text without oversized line lengths
-- strong contrast between heading, body, helper text, and muted metadata
-
-Transfer rule:
-
-- rely on font weight, size, and spacing for hierarchy
-- avoid display-font theatrics in product-like surfaces
-- make small text deliberate and sharp, not faded and flimsy
-
-### 4. Soft depth, not dramatic depth
-
-The interface has depth, but very little spectacle.
-
-Signals:
-
-- thin borders define structure
-- shadows are soft and low-amplitude
-- surfaces feel layered, but never float theatrically
-- hover states add just enough lift or contrast to signal interactivity
-
-Transfer rule:
-
-- prefer `border + subtle shadow + slight tone shift`
-- avoid deep card shadows, neon glows, or blurred glass panels
-
-### 5. Medium radii and refined controls
-
-Nothing feels harsh, but nothing feels toy-like either.
-
-Signals:
-
-- controls and panels use medium corner radii
-- pills and badges are rounded, but compact
-- inputs, buttons, menus, and nav items feel dense and efficient
-
-Transfer rule:
-
-- default to medium radii
-- make controls look deliberate and slightly compressed rather than oversized
-- use fully rounded pills only for genuinely pill-like elements such as tags, filters, and status badges
-
-### 6. Motion is present but quiet
-
-Motion exists to clarify state, not to entertain.
-
-Signals:
-
-- hover and focus states feel immediate
-- transitions are short and smooth
-- movement is mostly opacity, color, and tiny transform shifts
-- no decorative motion system dominates the experience
-
-Transfer rule:
-
-- keep transitions under obvious human-notice thresholds
-- animate only what improves clarity
-- avoid bounce, elastic easing, and gratuitous staggered choreography in utility surfaces
-
-## Component Patterns
-
-### Navigation
-
-- navigation is compact, clear, and utility-first
-- active states are visible without becoming loud
-- sidebar and topbar patterns favor strong grouping and understated separators
-
-For this blog:
-
-- header links should read as part of a system, not as isolated text links
-- active page states should use contrast and surface treatment, not only color
-
-### Cards and lists
-
-- cards are quiet containers, not attention-seeking objects
-- content structure inside the card matters more than the card shell
-- list screens gain polish from spacing consistency and metadata handling
-
-For this blog:
-
-- post cards should feel clean and dense
-- tags, dates, and descriptions should align to a stable internal rhythm
-- avoid decorative card chrome
-
-### Forms and controls
-
-- forms emphasize clarity and density
-- control states are crisp and accessible
-- helper text and labels are carefully scaled
-
-For this blog:
-
-- search, filter, tag, and pagination controls should look compact and product-grade
-- a polished empty state is better than ornamental UI
-
-### Badges and tags
-
-The reference uses badges as informative micro-surfaces, not as bright stickers.
-
-Signals:
-
-- soft tinted backgrounds
-- strong but not neon text colors
-- compact padding
-- smooth rounded geometry
-
-For this blog:
-
-- tags should behave like calm metadata pills
-- use soft background tint plus stronger foreground color
-- keep them small enough to read as metadata, not category banners
-
-## Transfer Brief For This Blog
-
-Adopt a calm, product-grade application style for the Astro blog.
-
-Use a neutral-first visual system with restrained accent colors and medium information density. Keep layout modular and aligned; rely on spacing and typography for hierarchy before adding decorative surfaces.
-
-Typography should feel crisp and contemporary: semibold headings, readable body text, compact metadata, and high-clarity labels. Avoid loud display treatments.
-
-Surfaces should be defined with thin tinted borders, soft background shifts, and restrained shadows. Prefer medium radii for cards and controls, with fully rounded pills reserved for tags and filters.
-
-Interactions should be subtle and fast. Use small color shifts, slight lift on hover, and visible focus states. Avoid flashy gradients, glassmorphism, oversized shadows, or playful consumer-app embellishments.
-
-## Practical Rules
-
-### Do
-
-- use off-white backgrounds instead of pure white everywhere
-- keep a stable spacing scale across header, cards, post lists, and article pages
-- use muted grays that lean slightly warm or cool instead of generic default grays
-- keep tags, pills, and metadata compact
-- use color as emphasis, not as wallpaper
-- make borders do real hierarchy work
-
-### Don't
-
-- do not turn the site into a marketing landing page with giant hero gradients
-- do not over-round every element
-- do not make cards overly thick, shadowy, or detached from the page
-- do not use low-contrast gray-on-gray text for metadata
-- do not add decorative UI elements that do not communicate structure or state
-
-## Recommended Token Direction
-
-These are not exact copied values from the reference. They are safe approximations for our own implementation direction.
-
-### Neutrals
-
-- page background: warm or cool off-white
-- surface background: slightly elevated neutral
-- border: light tinted gray
-- primary text: deep charcoal, not pure black
-- muted text: medium neutral with enough contrast to remain readable
-
-### Accent behavior
-
-- choose one main accent hue for links, focus states, and selected navigation
-- allow softer secondary tints for badges and metadata chips
-- keep accent usage sparse enough that active states remain meaningful
-
-### Radius scale
-
-- large containers: 14px to 18px
-- standard controls: 10px to 14px
-- pills and badges: fully rounded
-
-## Why This Style Works
-
-This style is effective because it creates trust without looking sterile.
-
-It feels:
-
-- competent
-- modern
-- easy to scan
-- safe for serious software and writing-heavy interfaces
-
-Most importantly, it scales. A system like this can support a homepage, article page, tags page, search, archive, or docs view without changing visual language every time.
-
-## Implementation Notes
-
-When adapting this brief in this repo:
-
-- prefer updating shared tokens and shared components before page-specific overrides
-- centralize badge, card, and navigation styles
-- keep custom flourishes narrow and intentional
-- test every visual choice against both desktop and mobile density
-
-## Sources
-
-- Tailwind Plus UI Kit / Catalyst overview page: [https://tailwindcss.com/plus/ui-kit](https://tailwindcss.com/plus/ui-kit)
-- Tailwind Plus main product page: [https://tailwindcss.com/plus](https://tailwindcss.com/plus)
+Use Icarus's recognizable structure throughout the site: a compact navigation strip, white card surfaces on a light gray canvas, blue links, a profile-and-category sidebar, recent-post and taxonomy widgets, and image-led article cards. Keep the reading experience clear and responsive, and retain the site's existing search, directory, and article-reading functions.

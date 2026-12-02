@@ -1,0 +1,69 @@
+---
+import SiteSidebar from './SiteSidebar.astro';
+
+interface Props {
+	rightSidebar?: boolean;
+	class?: string;
+}
+
+const { rightSidebar = true, class: className } = Astro.props;
+---
+
+<div class:list={['site-layout', !rightSidebar && 'site-layout--article', className]}>
+	<SiteSidebar side="left" />
+	<slot />
+	{rightSidebar && <SiteSidebar side="right" />}
+</div>
+
+<style>
+	.site-layout {
+		display: grid;
+		width: min(calc(100% - 40px), 1200px);
+		margin-inline: auto;
+		grid-template-columns: minmax(220px, 260px) minmax(0, 1fr) minmax(220px, 260px);
+		align-items: start;
+		gap: 20px;
+		padding-block: 38px 68px;
+	}
+
+	.site-layout--article {
+		width: min(calc(100% - 40px), 1040px);
+		grid-template-columns: minmax(220px, 250px) minmax(0, 1fr);
+	}
+
+	:global(.site-layout > main) {
+		width: 100%;
+		min-width: 0;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	@media (max-width: 1120px) {
+		.site-layout {
+			width: min(calc(100% - 40px), 980px);
+			grid-template-columns: 230px minmax(0, 1fr);
+		}
+
+		.site-layout :global(.site-sidebar--right) {
+			display: none;
+		}
+
+		.site-layout--article {
+			width: min(calc(100% - 40px), 980px);
+		}
+	}
+
+	@media (max-width: 760px) {
+		.site-layout,
+		.site-layout--article {
+			width: min(calc(100% - 32px), 680px);
+			grid-template-columns: minmax(0, 1fr);
+			padding-block: 24px 48px;
+		}
+
+		.site-layout :global(.site-sidebar) {
+			display: none;
+		}
+	}
+</style>

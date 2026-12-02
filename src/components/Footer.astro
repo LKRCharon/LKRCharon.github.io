@@ -11,23 +11,31 @@ const year = new Date().getFullYear();
 			<nav aria-label="Footer links">
 				<a href="https://github.com/LKRCharon" target="_blank" rel="noopener noreferrer">GitHub</a>
 				<a href="/rss.xml">RSS</a>
-				<a href="https://astro.build" target="_blank" rel="noopener noreferrer">Built with Astro</a>
 			</nav>
 		</div>
 		<div class="site-footer__counter">
 			<VisitorCounter />
 		</div>
 	</div>
+	<button class="back-to-top" type="button" aria-label="Back to top" title="Back to top" data-back-to-top>
+		<svg viewBox="0 0 24 24" aria-hidden="true">
+			<path d="m5 14 7-7 7 7M12 7v13" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+		</svg>
+	</button>
 </footer>
+
+<script>
+	import '../scripts/siteBackToTop';
+</script>
 
 <style>
 	.site-footer {
 		border-top: 1px solid var(--color-border, var(--color-line-soft, #e5e5ea));
-		background: var(--color-canvas, #fbfbfc);
+		background: var(--color-surface, #fff);
 	}
 
 	.site-footer__inner {
-		width: min(100%, calc(1180px + 40px));
+		width: min(100%, calc(1200px + 48px));
 		margin: 0 auto;
 		padding: 24px 20px 28px;
 	}
@@ -77,15 +85,58 @@ const year = new Date().getFullYear();
 		border-top: 1px solid var(--color-border, var(--color-line-soft, #e5e5ea));
 	}
 
-	@media (min-width: 760px) {
+	.back-to-top {
+		position: fixed;
+		right: max(20px, env(safe-area-inset-right));
+		bottom: max(20px, env(safe-area-inset-bottom));
+		z-index: 80;
+		display: grid;
+		width: 42px;
+		height: 42px;
+		place-items: center;
+		border: 1px solid var(--color-border-strong);
+		border-radius: 3px;
+		background: var(--color-surface);
+		box-shadow: var(--shadow-panel);
+		color: var(--color-text-secondary);
+		cursor: pointer;
+		opacity: 0;
+		pointer-events: none;
+		transform: translateY(6px);
+		transition:
+			opacity 160ms ease-out,
+			transform 160ms ease-out,
+			color 160ms ease-out;
+	}
+
+	.back-to-top[data-visible] {
+		opacity: 1;
+		pointer-events: auto;
+		transform: translateY(0);
+	}
+
+	.back-to-top:hover {
+		color: var(--color-brand);
+	}
+
+	.back-to-top svg {
+		width: 19px;
+		height: 19px;
+	}
+
+	@media (min-width: 960px) {
 		.site-footer__inner {
-			width: min(100%, calc(1180px + 64px));
+			width: min(100%, calc(1200px + 64px));
 			padding: 28px 32px 32px;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.site-footer__meta a {
+			transition: none;
+		}
+
+		.back-to-top {
 			transition: none;
 		}
 	}

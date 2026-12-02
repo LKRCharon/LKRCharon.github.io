@@ -7,13 +7,9 @@ import EditorialPage from '../components/writing/EditorialPage.astro';
 import WritingListItem from '../components/writing/WritingListItem.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
-const allPosts = (await getCollection('blog'))
+const posts = (await getCollection('blog'))
 	.filter((post) => !post.data.draft)
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const featuredPosts = allPosts.filter((post) => post.data.featured).slice(0, 4);
-const selectedPosts = featuredPosts.length > 0 ? featuredPosts : allPosts.slice(0, 3);
-const selectedIds = new Set(selectedPosts.map((post) => post.id));
-const recentPosts = allPosts.filter((post) => !selectedIds.has(post.id)).slice(0, 6);
 ---
 
 <!doctype html>
@@ -24,103 +20,29 @@ const recentPosts = allPosts.filter((post) => !selectedIds.has(post.id)).slice(0
 	<body>
 		<Header />
 		<EditorialPage class="home-page">
-			<div class="home-sections">
-				<section aria-labelledby="selected-writing">
-					<header class="section-header">
-						<h1 id="selected-writing">Selected Writing</h1>
-						<a class="section-link" href="/blog/">View all writing</a>
-					</header>
-					<ol class="writing-list">
-						{
-							selectedPosts.map((post) => (
-								<li><WritingListItem post={post} variant="featured" headingLevel="h2" /></li>
-							))
-						}
-					</ol>
-				</section>
-
-				{
-					recentPosts.length > 0 && (
-						<section aria-labelledby="recent-writing">
-							<header class="section-header">
-								<h2 id="recent-writing">Recent Writing</h2>
-								<a class="section-link" href="/archive/">Archive</a>
-							</header>
-							<ol class="writing-list">
-								{recentPosts.map((post) => (
-									<li><WritingListItem post={post} variant="compact" headingLevel="h3" /></li>
-								))}
-							</ol>
-						</section>
-					)
-				}
-			</div>
+			<h1 class="sr-only">Kairong Li</h1>
+			<ol class="writing-list" aria-label="Recent writing">
+				{posts.map((post, index) => (
+					<li>
+						<WritingListItem
+							post={post}
+							variant={index === 0 ? 'featured' : 'standard'}
+							headingLevel="h2"
+						/>
+					</li>
+				))}
+			</ol>
 		</EditorialPage>
 		<Footer />
 	</body>
 </html>
 
 <style>
-	.home-sections {
-		display: grid;
-		gap: clamp(3.75rem, 8vw, 6.5rem);
-	}
-
-	.section-header {
-		display: flex;
-		align-items: end;
-		justify-content: space-between;
-		gap: 1.5rem;
-		margin-bottom: 1.25rem;
-	}
-
-	.section-header h1,
-	.section-header h2 {
-		margin: 0;
-		color: var(--color-text, #1d1d1f);
-		font-size: 1.8rem;
-		font-weight: 600;
-		line-height: 1.16;
-		letter-spacing: 0;
-	}
-
-	.section-header h2 {
-		font-size: 1.55rem;
-	}
-
-	.section-link {
-		display: inline-flex;
-		min-height: 2.75rem;
-		align-items: center;
-		flex: 0 0 auto;
-		color: var(--color-brand, var(--color-accent, #0066cc));
-		font-size: 0.875rem;
-		font-weight: 600;
-		text-decoration: none;
-	}
-
 	.writing-list {
+		display: grid;
+		gap: 18px;
 		margin: 0;
 		padding: 0;
-		border-bottom: 1px solid var(--color-border, var(--color-line, #e5e5ea));
 		list-style: none;
-	}
-
-	@media (min-width: 40rem) {
-		.section-header h1 {
-			font-size: 2.55rem;
-		}
-
-		.section-header h2 {
-			font-size: 2rem;
-		}
-	}
-
-	@media (max-width: 23rem) {
-		.section-header {
-			align-items: start;
-			flex-direction: column;
-			gap: 0.35rem;
-		}
 	}
 </style>

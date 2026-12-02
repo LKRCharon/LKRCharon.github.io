@@ -50,11 +50,9 @@ const tagLanguage = /[\p{Script=Han}]/u.test(tag) ? 'zh-CN' : 'en';
 		<EditorialPage>
 			<header class="page-header">
 				<a class="back-link" href="/tags/">
-					<span aria-hidden="true">←</span>
 					All tags
 				</a>
 				<h1 lang={tagLanguage}>{tag}</h1>
-				<p>Writing filed under this tag, newest first.</p>
 			</header>
 
 			<ol class="writing-list">
@@ -71,16 +69,15 @@ const tagLanguage = /[\p{Script=Han}]/u.test(tag) ? 'zh-CN' : 'en';
 
 <style>
 	.page-header {
-		max-width: 48rem;
-		margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+		margin-bottom: 1.2rem;
 	}
 
 	.back-link {
 		display: inline-flex;
-		min-height: 2.75rem;
+		min-height: 30px;
 		align-items: center;
 		gap: 0.5rem;
-		margin-bottom: 0.8rem;
+		margin-bottom: 0.35rem;
 		color: var(--color-text-secondary, var(--color-muted, #515154));
 		font-size: 0.875rem;
 		font-weight: 600;
@@ -88,32 +85,17 @@ const tagLanguage = /[\p{Script=Han}]/u.test(tag) ? 'zh-CN' : 'en';
 	}
 
 	.page-header h1 {
-		margin: 0;
-		color: var(--color-text, #1d1d1f);
-		font-size: 2rem;
+		font-size: 1.45rem;
 		font-weight: 600;
 		line-height: 1.2;
-		letter-spacing: 0;
 		text-wrap: pretty;
 	}
 
-	.page-header p {
-		margin: 0.85rem 0 0;
-		color: var(--color-text-secondary, var(--color-muted, #515154));
-		font-size: 1.0625rem;
-		line-height: 1.65;
-	}
-
 	.writing-list {
+		display: grid;
+		gap: 18px;
 		margin: 0;
 		padding: 0;
-		border-bottom: 1px solid var(--color-border, var(--color-line, #e5e5ea));
 		list-style: none;
-	}
-
-	@media (min-width: 40rem) {
-		.page-header h1 {
-			font-size: 2.625rem;
-		}
 	}
 </style>

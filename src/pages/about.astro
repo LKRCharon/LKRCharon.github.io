@@ -4,7 +4,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import EditorialPage from '../components/writing/EditorialPage.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { SITE_TITLE } from '../consts';
 import { getTopic } from '../data/topics';
 
 const posts = (await getCollection('blog')).filter((post) => !post.data.draft);
@@ -27,7 +27,6 @@ const topicSummary = new Intl.ListFormat('en-US', { style: 'long', type: 'conjun
 			<article class="about-page">
 				<header class="page-header">
 					<h1>About</h1>
-					<p>{SITE_DESCRIPTION}</p>
 				</header>
 
 				<section aria-labelledby="publication-heading">
@@ -57,43 +56,41 @@ const topicSummary = new Intl.ListFormat('en-US', { style: 'long', type: 'conjun
 
 <style>
 	.about-page {
-		max-width: 46rem;
+		padding: 22px 24px;
+		border: 1px solid var(--color-border);
+		border-radius: 4px;
+		background: var(--color-surface);
+		box-shadow: var(--shadow-panel);
 	}
 
 	.page-header {
-		padding-bottom: clamp(2.25rem, 5vw, 3.5rem);
+		padding-bottom: 16px;
 		border-bottom: 1px solid var(--color-border, var(--color-line, #e5e5ea));
 	}
 
 	.page-header h1 {
-		margin: 0;
-		color: var(--color-text, #1d1d1f);
-		font-size: 2rem;
+		font-size: 1.45rem;
 		font-weight: 600;
-		line-height: 1.16;
-		letter-spacing: 0;
 	}
 
-	.page-header p,
 	.about-page section p {
-		margin: 0.9rem 0 0;
+		margin: 0.65rem 0 0;
 		color: var(--color-text-secondary, var(--color-muted, #515154));
-		font-size: 1.0625rem;
-		line-height: 1.72;
+		font-size: 0.95rem;
+		line-height: 1.65;
 	}
 
 	.about-page section {
-		padding-block: clamp(2rem, 4vw, 3rem);
+		padding-block: 18px;
 		border-bottom: 1px solid var(--color-border, var(--color-line, #e5e5ea));
 	}
 
 	.about-page h2 {
 		margin: 0;
 		color: var(--color-text, #1d1d1f);
-		font-size: 1.35rem;
+		font-size: 1.05rem;
 		font-weight: 600;
 		line-height: 1.3;
-		letter-spacing: 0;
 	}
 
 	.profile-links {
@@ -107,7 +104,7 @@ const topicSummary = new Intl.ListFormat('en-US', { style: 'long', type: 'conjun
 
 	.profile-links a {
 		display: inline-flex;
-		min-height: 2.75rem;
+		min-height: 2.2rem;
 		align-items: center;
 		color: var(--color-brand, var(--color-accent, #0066cc));
 		font-size: 0.9375rem;
@@ -115,9 +112,9 @@ const topicSummary = new Intl.ListFormat('en-US', { style: 'long', type: 'conjun
 		text-decoration: none;
 	}
 
-	@media (min-width: 40rem) {
-		.page-header h1 {
-			font-size: 2.625rem;
+	@media (max-width: 40rem) {
+		.about-page {
+			padding: 18px 16px;
 		}
 	}
 </style>

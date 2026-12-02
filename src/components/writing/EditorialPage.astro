@@ -1,4 +1,6 @@
 ---
+import SiteLayoutGrid from '../site/SiteLayoutGrid.astro';
+
 interface Props {
 	width?: 'wide' | 'reading';
 	class?: string;
@@ -7,47 +9,28 @@ interface Props {
 const { width = 'wide', class: className } = Astro.props;
 ---
 
-<main
-	id="main-content"
-	tabindex="-1"
-	class:list={['editorial-page', className]}
-	data-width={width}
->
-	<slot />
-</main>
+<SiteLayoutGrid>
+	<main
+		id="main-content"
+		tabindex="-1"
+		class:list={['editorial-page', className]}
+		data-width={width}
+	>
+		<slot />
+	</main>
+</SiteLayoutGrid>
 
 <style>
 	.editorial-page {
-		width: 100%;
-		max-width: calc(1180px + 64px);
-		margin-inline: auto;
-		padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(4.5rem, 8vw, 7rem);
-		padding-inline:
-			max(1.25rem, env(safe-area-inset-left))
-			max(1.25rem, env(safe-area-inset-right));
+		min-width: 0;
 	}
 
 	.editorial-page[data-width='reading'] {
-		max-width: calc(860px + 64px);
+		width: 100%;
 	}
 
 	.editorial-page:focus {
 		outline: none;
 	}
 
-	@media (min-width: 40rem) {
-		.editorial-page {
-			padding-inline:
-				max(1.5rem, env(safe-area-inset-left))
-				max(1.5rem, env(safe-area-inset-right));
-		}
-	}
-
-	@media (min-width: 60rem) {
-		.editorial-page {
-			padding-inline:
-				max(2rem, env(safe-area-inset-left))
-				max(2rem, env(safe-area-inset-right));
-		}
-	}
 </style>

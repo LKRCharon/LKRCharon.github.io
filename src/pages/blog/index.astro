@@ -25,7 +25,6 @@ const posts = (await getCollection('blog'))
 		<EditorialPage>
 			<header class="page-header">
 				<h1>Writing</h1>
-				<p>Long-form tutorials, research notes, and engineering explanations.</p>
 			</header>
 
 			<ol class="writing-list" aria-label="Writing, newest first">
@@ -42,37 +41,19 @@ const posts = (await getCollection('blog'))
 
 <style>
 	.page-header {
-		max-width: 48rem;
-		margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+		margin-bottom: 1.2rem;
 	}
 
 	.page-header h1 {
-		margin: 0;
-		color: var(--color-text, #1d1d1f);
-		font-size: 2rem;
+		font-size: 1.45rem;
 		font-weight: 600;
-		line-height: 1.16;
-		letter-spacing: 0;
-	}
-
-	.page-header p {
-		max-width: 44rem;
-		margin: 0.85rem 0 0;
-		color: var(--color-text-secondary, var(--color-muted, #515154));
-		font-size: 1.0625rem;
-		line-height: 1.65;
 	}
 
 	.writing-list {
+		display: grid;
+		gap: 18px;
 		margin: 0;
 		padding: 0;
-		border-bottom: 1px solid var(--color-border, var(--color-line, #e5e5ea));
 		list-style: none;
-	}
-
-	@media (min-width: 40rem) {
-		.page-header h1 {
-			font-size: 2.625rem;
-		}
 	}
 </style>

@@ -1,0 +1,91 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import EditorialPage from '../../components/writing/EditorialPage.astro';
+import { SITE_TITLE } from '../../consts';
+import { TOPICS } from '../../data/topics';
+
+const posts = (await getCollection('blog')).filter((post) => !post.data.draft);
+const topics = Object.entries(TOPICS)
+	.map(([slug, topic]) => ({
+		slug,
+		label: topic.label,
+		count: posts.filter((post) => post.data.topic === slug).length,
+	}))
+	.filter((topic) => topic.count > 0)
+	.sort((a, b) => a.label.localeCompare(b.label, 'en'));
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Categories | ${SITE_TITLE}`} description={`Browse ${SITE_TITLE} by category.`} />
+	</head>
+	<body>
+		<Header />
+		<EditorialPage class="topics-page">
+			<header class="page-header">
+				<h1>Categories</h1>
+			</header>
+			<ul class="topic-index">
+				{topics.map(({ slug, label, count }) => (
+					<li>
+						<a href={`/topics/${slug}/`}>
+							<span>{label}</span>
+							<span class="topic-count">{count}</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</EditorialPage>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.page-header {
+		margin-bottom: 1.2rem;
+	}
+
+	h1 {
+		font-size: 1.45rem;
+		font-weight: 600;
+	}
+
+	.topic-index {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.topic-index li + li {
+		margin-top: 10px;
+	}
+
+	.topic-index a {
+		display: flex;
+		min-height: 58px;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 14px 18px;
+		border: 1px solid var(--color-border);
+		border-radius: 4px;
+		background: var(--color-surface);
+		box-shadow: var(--shadow-panel);
+		color: var(--color-text);
+		text-decoration: none;
+	}
+
+	.topic-count {
+		color: var(--color-text-tertiary);
+		font-size: 0.82rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.topic-index a:hover {
+		color: var(--color-brand-hover);
+	}
+</style>

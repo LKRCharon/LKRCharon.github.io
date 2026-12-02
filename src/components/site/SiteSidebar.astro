@@ -1,0 +1,373 @@
+---
+import { getCollection } from 'astro:content';
+import { getTopic, type TopicSlug } from '../../data/topics';
+import { formatFullDate } from '../../data/writing';
+import { normalizeTag, tagToSlug } from '../../utils/tags';
+import { getPostArtwork } from '../../utils/postArtwork';
+
+interface Props {
+	side: 'left' | 'right';
+}
+
+const { side } = Astro.props;
+const posts = (await getCollection('blog'))
+	.filter((post) => !post.data.draft)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const topicCounts = new Map<string, number>();
+const tagCounts = new Map<string, number>();
+const monthCounts = new Map<string, { year: number; month: number; count: number; date: Date }>();
+
+for (const post of posts) {
+	topicCounts.set(post.data.topic, (topicCounts.get(post.data.topic) ?? 0) + 1);
+	const year = post.data.pubDate.getUTCFullYear();
+	const month = post.data.pubDate.getUTCMonth();
+	const key = `${year}-${month}`;
+	const archive = monthCounts.get(key) ?? { year, month, count: 0, date: post.data.pubDate };
+	archive.count += 1;
+	monthCounts.set(key, archive);
+
+	for (const rawTag of post.data.tags) {
+		const tag = normalizeTag(rawTag);
+		if (tag) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+	}
+}
+
+const categories = [...topicCounts.entries()].sort((a, b) =>
+	getTopic(a[0] as TopicSlug).label.localeCompare(
+		getTopic(b[0] as TopicSlug).label,
+	),
+);
+const archives = [...monthCounts.values()].slice(0, 8);
+const tags = [...tagCounts.entries()]
+	.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'))
+	.slice(0, 18);
+const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const languageForTag = (tag: string) => (/\p{Script=Han}/u.test(tag) ? 'zh-CN' : 'en');
+---
+
+<aside class:list={['site-sidebar', `site-sidebar--${side}`]} aria-label={side === 'left' ? 'Author and categories' : 'Recent writing and archives'}>
+	{side === 'left' ? (
+		<>
+			<section class="widget profile-widget" aria-label="Author">
+				<div class="profile-avatar" aria-hidden="true">KL</div>
+				<h2>Kairong Li</h2>
+				<div class="profile-stats">
+					<a href="/archive/" aria-label={`${posts.length} posts`}>
+						<strong>{posts.length}</strong><span>Posts</span>
+					</a>
+					<a href="/topics/" aria-label={`${categories.length} categories`}>
+						<strong>{categories.length}</strong><span>Categories</span>
+					</a>
+					<a href="/tags/" aria-label={`${tagCounts.size} tags`}>
+						<strong>{tagCounts.size}</strong><span>Tags</span>
+					</a>
+				</div>
+				<a class="profile-follow" href="https://github.com/LKRCharon" target="_blank" rel="noopener noreferrer">Follow</a>
+				<nav class="profile-social" aria-label="Social links">
+					<a href="https://github.com/LKRCharon" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.05-.02-1.91-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .08 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.97a9.3 9.3 0 0 1 2.5.35c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.35 4.8-4.58 5.05.36.32.68.94.68 1.89 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.24 10.24 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z"/></svg>
+					</a>
+					<a href="/rss.xml" aria-label="RSS" title="RSS">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="1.5" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>
+					</a>
+				</nav>
+			</section>
+
+			<section class="widget category-widget" aria-labelledby="sidebar-categories">
+				<h3 id="sidebar-categories">Categories</h3>
+				<ul>
+					{categories.map(([slug, count]) => (
+						<li>
+							<a href={`/topics/${slug}/`}>
+								<span>{getTopic(slug as TopicSlug).label}</span>
+								<span class="widget-count">{count}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		</>
+	) : (
+		<>
+			<section class="widget recent-widget" aria-labelledby="sidebar-recents">
+				<h3 id="sidebar-recents">Recents</h3>
+				<ul>
+					{posts.slice(0, 5).map((post) => {
+						const artwork = getPostArtwork(post.id);
+						return (
+							<li>
+								<a class="recent-link" href={`/blog/${post.id}/`}>
+									{artwork && <img src={artwork.src} alt="" width="112" height="84" loading="lazy" />}
+									<span class="recent-details">
+										<time datetime={post.data.pubDate.toISOString()}>{formatFullDate(post.data.pubDate)}</time>
+										<span class="recent-title" lang={post.data.lang}>{post.data.title}</span>
+									</span>
+								</a>
+							</li>
+						);
+					})}
+				</ul>
+			</section>
+
+			<section class="widget archive-widget" aria-labelledby="sidebar-archives">
+				<h3 id="sidebar-archives">Archives</h3>
+				<ul>
+					{archives.map((archive) => (
+						<li>
+							<a href={`/archive/#year-${archive.year}`}>
+								<span>{monthFormatter.format(archive.date)}</span>
+								<span class="widget-count">{archive.count}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<section class="widget tag-widget" aria-labelledby="sidebar-tags">
+				<h3 id="sidebar-tags">Tags</h3>
+				<div class="tag-cloud">
+					{tags.map(([tag, count]) => (
+						<a href={`/tags/${tagToSlug(tag)}/`} lang={languageForTag(tag)} title={`${count} posts`}>
+							{tag}
+						</a>
+					))}
+				</div>
+			</section>
+		</>
+	)}
+</aside>
+
+<style>
+	.site-sidebar {
+		display: grid;
+		min-width: 0;
+		align-content: start;
+		gap: 18px;
+	}
+
+	.widget {
+		min-width: 0;
+		padding: 20px;
+		border: 1px solid var(--color-border);
+		border-radius: 4px;
+		background: var(--color-surface);
+		box-shadow: var(--shadow-panel);
+	}
+
+	.widget h3 {
+		margin: 0 0 14px;
+		color: var(--color-text-tertiary);
+		font-size: 0.72rem;
+		font-weight: 700;
+		line-height: 1.4;
+		text-transform: uppercase;
+	}
+
+	.profile-widget {
+		padding: 24px 20px 20px;
+		text-align: center;
+	}
+
+	.profile-avatar {
+		display: grid;
+		width: 92px;
+		aspect-ratio: 1;
+		margin: 0 auto 12px;
+		place-items: center;
+		border: 5px solid var(--color-brand-soft);
+		border-radius: 50%;
+		background: var(--color-brand);
+		color: #fff;
+		font-family: var(--font-display);
+		font-size: 1.6rem;
+		font-weight: 600;
+	}
+
+	.profile-widget h2 {
+		font-size: 1.18rem;
+		font-weight: 500;
+		line-height: 1.35;
+	}
+
+	.profile-stats {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		margin-top: 20px;
+	}
+
+	.profile-stats a {
+		display: grid;
+		min-width: 0;
+		gap: 3px;
+		color: var(--color-text-tertiary);
+		font-size: 0.67rem;
+		line-height: 1.25;
+		text-decoration: none;
+		text-transform: uppercase;
+	}
+
+	.profile-stats strong {
+		color: var(--color-text);
+		font-size: 1.4rem;
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.profile-follow {
+		display: flex;
+		min-height: 38px;
+		margin-top: 20px;
+		align-items: center;
+		justify-content: center;
+		border-radius: 3px;
+		background: var(--color-brand);
+		color: #fff;
+		font-size: 0.875rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition: background-color 140ms ease-out;
+	}
+
+	.profile-follow:hover {
+		background: var(--color-brand-hover);
+		color: #fff;
+	}
+
+	.profile-social {
+		display: flex;
+		justify-content: center;
+		gap: 24px;
+		margin-top: 16px;
+	}
+
+	.profile-social a {
+		display: grid;
+		width: 36px;
+		height: 36px;
+		place-items: center;
+		border-radius: 50%;
+		color: var(--color-text-secondary);
+	}
+
+	.profile-social a:hover {
+		background: var(--color-surface-hover);
+		color: var(--color-brand);
+	}
+
+	.profile-social svg {
+		width: 17px;
+		height: 17px;
+	}
+
+	.widget ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.widget li + li {
+		margin-top: 4px;
+	}
+
+	.category-widget a,
+	.archive-widget a {
+		display: flex;
+		min-height: 34px;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 4px 8px;
+		border-radius: 3px;
+		color: var(--color-text-secondary);
+		font-size: 0.84rem;
+		line-height: 1.4;
+		text-decoration: none;
+	}
+
+	.category-widget a:hover,
+	.archive-widget a:hover {
+		background: var(--color-surface-hover);
+		color: var(--color-brand-hover);
+	}
+
+	.widget-count {
+		min-width: 24px;
+		padding: 2px 6px;
+		border-radius: 3px;
+		background: var(--color-surface-subtle);
+		color: var(--color-text-tertiary);
+		font-size: 0.72rem;
+		font-variant-numeric: tabular-nums;
+		text-align: center;
+	}
+
+	.recent-widget li + li {
+		margin-top: 16px;
+	}
+
+	.recent-link {
+		display: grid;
+		grid-template-columns: 64px minmax(0, 1fr);
+		align-items: center;
+		gap: 12px;
+		color: var(--color-text-secondary);
+		text-decoration: none;
+	}
+
+	.recent-link img {
+		display: block;
+		width: 64px;
+		height: 64px;
+		border-radius: 2px;
+		background: var(--color-surface-subtle);
+		object-fit: cover;
+	}
+
+	.recent-details {
+		display: grid;
+		min-width: 0;
+		gap: 3px;
+	}
+
+	.recent-details time {
+		color: var(--color-text-tertiary);
+		font-size: 0.72rem;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.3;
+	}
+
+	.recent-title {
+		color: var(--color-text);
+		font-size: 0.84rem;
+		line-height: 1.35;
+	}
+
+	.recent-link:hover .recent-title {
+		color: var(--color-brand-hover);
+	}
+
+	.tag-cloud {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 7px;
+	}
+
+	.tag-cloud a {
+		padding: 4px 8px;
+		border-radius: 2px;
+		background: var(--color-surface-subtle);
+		color: var(--color-text-secondary);
+		font-size: 0.75rem;
+		line-height: 1.35;
+		text-decoration: none;
+		transition:
+			background-color 140ms ease-out,
+			color 140ms ease-out;
+	}
+
+	.tag-cloud a:hover {
+		background: var(--color-brand-soft);
+		color: var(--color-brand-hover);
+	}
+</style>

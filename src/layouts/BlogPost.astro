@@ -10,6 +10,7 @@ import ArticleTOC from '../components/article/ArticleTOC.astro';
 import PrevNext from '../components/article/PrevNext.astro';
 import ReadingProgress from '../components/article/ReadingProgress.astro';
 import RelatedWriting from '../components/article/RelatedWriting.astro';
+import SiteLayoutGrid from '../components/site/SiteLayoutGrid.astro';
 import {
 	articleHref,
 	estimateReadingMinutes,
@@ -18,6 +19,7 @@ import {
 	inferArticleLanguage,
 	type ArticleData,
 } from '../components/article/articleUtils';
+import { getPostArtwork } from '../utils/postArtwork';
 import 'katex/dist/katex.min.css';
 
 type Props = ArticleData & {
@@ -46,6 +48,7 @@ const visiblePosts = posts
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const currentPost = visiblePosts.find((post) => post.id === id);
 const articleSource = currentPost?.body ?? `${title} ${description}`;
+const coverImage = getPostArtwork(id);
 const readingMinutes = estimateReadingMinutes(articleSource);
 const contentLanguage = inferArticleLanguage(lang, `${title} ${description} ${articleSource}`);
 const topicLabel = getTopicLabel(topic, tags, id);
@@ -91,19 +94,21 @@ const relatedPosts = visiblePosts
 <!doctype html>
 <html lang={contentLanguage}>
 	<head>
-		<BaseHead title={title} description={description} image={heroImage} />
+		<BaseHead title={title} description={description} image={heroImage ?? coverImage?.src} />
 	</head>
 	<body>
 		{showReadingProgress && <ReadingProgress />}
 		<Header />
-		<main id="main-content" class="article-page" data-article-page>
-			<article aria-labelledby="article-title">
+		<SiteLayoutGrid rightSidebar={false}>
+			<main id="main-content" class="article-page" data-article-page>
+				<article aria-labelledby="article-title">
 				<ArticleHeader
 					title={title}
 					description={description}
 					pubDate={pubDate}
 					updatedDate={updatedDate}
 					heroImage={heroImage}
+					coverImage={coverImage}
 					tags={tags}
 					topic={topicLabel}
 					readingMinutes={readingMinutes}
@@ -123,8 +128,9 @@ const relatedPosts = visiblePosts
 					<RelatedWriting articles={relatedPosts} />
 					<ArticleAuthor />
 				</div>
-			</article>
-		</main>
+				</article>
+			</main>
+		</SiteLayoutGrid>
 		<Footer />
 		<script>
 			import '../scripts/articleReadingTools';
@@ -143,15 +149,20 @@ const relatedPosts = visiblePosts
 		--article-brand-hover: var(--color-brand-hover, var(--color-accent-strong, #004f9e));
 		--article-code-bg: var(--color-code-bg, var(--color-surface-subtle, #f5f7fa));
 		--article-code-border: var(--color-code-border, var(--color-border, #e1e5eb));
-		--article-gutter: 32px;
-		--article-prose: 760px;
-		--article-toc: 230px;
-		--article-column-gap: 64px;
+		--article-gutter: 26px;
+		--article-prose: 500px;
+		--article-toc: 180px;
+		--article-column-gap: 32px;
 		--article-reading-grid: calc(
 			var(--article-prose) + var(--article-toc) + var(--article-column-gap)
 		);
 		width: 100%;
 		min-width: 0;
+		border: 1px solid var(--color-border);
+		border-radius: 4px;
+		background: var(--color-surface);
+		box-shadow: var(--shadow-panel);
+		overflow: hidden;
 		color: var(--article-text);
 	}
 
@@ -161,7 +172,7 @@ const relatedPosts = visiblePosts
 		gap: var(--article-column-gap);
 		width: min(calc(100% - (2 * var(--article-gutter))), var(--article-reading-grid));
 		margin-inline: auto;
-		padding-block: var(--space-7, 48px) var(--space-9, 96px);
+		padding-block: 24px 36px;
 	}
 
 	.article-reading-grid--single {
@@ -177,7 +188,7 @@ const relatedPosts = visiblePosts
 	.article-ending-shell {
 		width: min(calc(100% - (2 * var(--article-gutter))), var(--article-reading-grid));
 		margin-inline: auto;
-		padding-bottom: var(--space-8, 64px);
+		padding-bottom: 28px;
 	}
 
 	.article-ending-shell > :global(*) {
@@ -446,15 +457,15 @@ const relatedPosts = visiblePosts
 
 	@media (max-width: 639px) {
 		.article-page {
-			--article-gutter: 19px;
+			--article-gutter: 16px;
 		}
 
 		.article-reading-grid {
-			padding-block: var(--space-6, 32px) var(--space-8, 64px);
+			padding-block: 18px 30px;
 		}
 
 		.article-ending-shell {
-			padding-bottom: var(--space-7, 48px);
+			padding-bottom: 22px;
 		}
 
 		.article-page :global(.prose-content) {

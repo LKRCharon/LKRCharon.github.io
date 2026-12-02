@@ -34,7 +34,6 @@ const getTagLanguage = (tag: string) => (/\p{Script=Han}/u.test(tag) ? 'zh-CN' :
 		<EditorialPage width="reading">
 			<header class="page-header">
 				<h1>Tags</h1>
-				<p>Browse writing by keyword.</p>
 			</header>
 
 			{
@@ -60,96 +59,57 @@ const getTagLanguage = (tag: string) => (/\p{Script=Han}/u.test(tag) ? 'zh-CN' :
 
 <style>
 	.page-header {
-		margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+		margin-bottom: 1.2rem;
 	}
 
 	.page-header h1 {
-		margin: 0;
-		color: var(--color-text, #1d1d1f);
-		font-size: 2rem;
+		font-size: 1.45rem;
 		font-weight: 600;
-		line-height: 1.16;
-		letter-spacing: 0;
-	}
-
-	.page-header p {
-		margin: 0.85rem 0 0;
-		color: var(--color-text-secondary, var(--color-muted, #515154));
-		font-size: 1.0625rem;
-		line-height: 1.65;
 	}
 
 	.tag-index {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
+		display: flex;
+		flex-wrap: wrap;
+		gap: 9px;
 		margin: 0;
 		padding: 0;
-		border-bottom: 1px solid var(--color-border, var(--color-line, #e5e5ea));
 		list-style: none;
 	}
 
 	.tag-index li {
 		min-width: 0;
-		border-top: 1px solid var(--color-border, var(--color-line, #e5e5ea));
 	}
 
 	.tag-index a {
-		display: flex;
-		min-height: 3.5rem;
+		display: inline-flex;
+		min-height: 2.4rem;
 		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		margin-inline: -0.65rem;
-		padding: 0.75rem 0.65rem;
-		color: var(--color-text, #1d1d1f);
-		font-size: 0.98rem;
-		font-weight: 500;
+		gap: 0.55rem;
+		padding: 0.4rem 0.6rem;
+		border: 1px solid var(--color-border);
+		border-radius: 3px;
+		background: var(--color-surface);
+		box-shadow: var(--shadow-panel);
+		color: var(--color-text-secondary);
+		font-size: 0.88rem;
 		text-decoration: none;
-		transition:
-			background-color 140ms ease-out,
-			color 140ms ease-out;
 	}
 
 	.tag-count {
-		flex: 0 0 auto;
-		color: var(--color-text-tertiary, var(--color-subtle, #6e6e73));
-		font-size: 0.8125rem;
-		font-weight: 400;
+		color: var(--color-text-tertiary);
+		font-size: 0.75rem;
 		font-variant-numeric: tabular-nums;
 	}
 
-	.tag-index a:focus-visible {
-		outline: 2px solid var(--color-focus, #0a84ff);
-		outline-offset: -2px;
-	}
-
 	.empty-state {
-		padding-block: 1.5rem;
-		border-block: 1px solid var(--color-border, var(--color-line, #e5e5ea));
-		color: var(--color-text-secondary, var(--color-muted, #515154));
+		padding-block: 1rem;
+		color: var(--color-text-secondary);
 	}
 
 	@media (hover: hover) {
 		.tag-index a:hover {
-			background: var(--color-surface-hover, var(--color-surface-soft, #f4f7fb));
-			color: var(--color-brand, var(--color-accent, #0066cc));
-		}
-	}
-
-	@media (min-width: 44rem) {
-		.page-header h1 {
-			font-size: 2.625rem;
-		}
-
-		.tag-index {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			column-gap: 2rem;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.tag-index a {
-			transition-duration: 0.01ms;
+			background: var(--color-surface-hover);
+			color: var(--color-brand-hover);
 		}
 	}
 </style>
