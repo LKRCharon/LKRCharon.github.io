@@ -575,7 +575,8 @@ S_{2n}=0.</annotation></semantics></math></span><span class="katex-html" aria-hi
 
 			script.async = true;
 			script.referrerPolicy = 'strict-origin-when-cross-origin';
-			script.src = `https://busuanzi.ibruce.info/busuanzi?jsonpCallback=${callbackName}`;
+			const pageUrl = `${window.location.origin}${window.location.pathname}`;
+			script.src = `https://busuanzi.ibruce.info/busuanzi?jsonpCallback=${callbackName}&url=${encodeURIComponent(pageUrl)}`;
 			script.addEventListener('error', () => {
 				cleanup();
 				showError();
