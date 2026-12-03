@@ -46,6 +46,27 @@
 			return;
 		}
 
+		const normalizeStats = (payload) => {
+			const values = {
+				site_uv: Number(payload?.site_uv),
+				site_pv: Number(payload?.site_pv),
+				page_pv: Number(payload?.page_pv),
+			};
+			return Object.values(values).every((value) => Number.isSafeInteger(value) && value >= 0) ? values : null;
+		};
+
+		const showStats = (values, state) => {
+			if (settled) return false;
+			for (const [name, value] of Object.entries(values)) {
+				const target = root.querySelector(`[data-counter-value="${name}"]`);
+				if (target) target.textContent = formatter.format(value);
+			}
+			settled = true;
+			if (errorMessage instanceof HTMLElement) errorMessage.hidden = true;
+			setState(state);
+			return true;
+		};
+
 		const showError = () => {
 			if (settled) return;
 			settled = true;
@@ -54,9 +75,19 @@
 			if (errorMessage instanceof HTMLElement) errorMessage.hidden = false;
 		};
 
+		const postStats = (mode, values) => fetch('/api/visitor-stats', {
+			method: 'POST',
+			credentials: 'same-origin',
+			cache: 'no-store',
+			keepalive: true,
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ mode, path: window.location.pathname, ...(values ? { stats: values } : {}) }),
+		});
+
 		const loadCounter = () => {
 			const callbackName = `BusuanziCallback_${Math.floor(Math.random() * 1e12)}`;
 			const script = document.createElement('script');
+			let fallbackStarted = false;
 			let timeout;
 
 			const cleanup = () => {
@@ -67,44 +98,42 @@
 				} catch {}
 			};
 
+			const useFallback = () => {
+				if (settled || fallbackStarted) return;
+				fallbackStarted = true;
+				cleanup();
+				postStats('fallback')
+					.then((response) => {
+						if (!response.ok) throw new Error('Visitor counter fallback failed');
+						return response.json();
+					})
+					.then((payload) => {
+						const values = normalizeStats(payload?.stats);
+						if (!values) throw new Error('Visitor counter response is invalid');
+						showStats(values, 'fallback');
+					})
+					.catch(showError);
+			};
+
 			window[callbackName] = (payload) => {
-				if (settled) return;
-
-				const values = {
-					site_uv: Number(payload?.site_uv),
-					site_pv: Number(payload?.site_pv),
-					page_pv: Number(payload?.page_pv),
-				};
-
-				if (Object.values(values).some((value) => !Number.isFinite(value) || value < 0)) {
-					cleanup();
-					showError();
+				if (settled || fallbackStarted) return;
+				const values = normalizeStats(payload);
+				if (!values) {
+					useFallback();
 					return;
 				}
-
-				for (const [name, value] of Object.entries(values)) {
-					const target = root.querySelector(`[data-counter-value="${name}"]`);
-					if (target) target.textContent = formatter.format(value);
-				}
-
-				settled = true;
-				setState('ready');
+				showStats(values, 'ready');
+				postStats('snapshot', values).catch(() => {});
 				cleanup();
 			};
 
-			timeout = window.setTimeout(() => {
-				cleanup();
-				showError();
-			}, 6000);
+			timeout = window.setTimeout(useFallback, 4000);
 
 			script.async = true;
 			script.referrerPolicy = 'strict-origin-when-cross-origin';
 			const pageUrl = `${window.location.origin}${window.location.pathname}`;
 			script.src = `https://busuanzi.ibruce.info/busuanzi?jsonpCallback=${callbackName}&url=${encodeURIComponent(pageUrl)}`;
-			script.addEventListener('error', () => {
-				cleanup();
-				showError();
-			});
+			script.addEventListener('error', useFallback);
 			document.head.append(script);
 		};
 
