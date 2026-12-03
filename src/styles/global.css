@@ -270,11 +270,11 @@ html[data-theme='dark'] {
 	}
 
 	:not(pre) > code {
-		padding: 0.12em 0.34em;
-		border: 1px solid var(--color-code-border);
-		border-radius: var(--radius-inline);
+		padding: 0.1em 0.4em;
+		border: 0;
+		border-radius: 0.4em;
 		background: var(--color-code-bg);
-		color: #28313c;
+		color: var(--color-text);
 		font-size: 0.9em;
 	}
 
