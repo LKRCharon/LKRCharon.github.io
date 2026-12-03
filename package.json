@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "deploy:myten": "./scripts/deploy-myten.sh",
     "deploy:seoul": "./scripts/deploy-seoul.sh",
     "preview": "astro preview",
     "astro": "astro"

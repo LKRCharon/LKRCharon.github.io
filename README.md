@@ -74,6 +74,12 @@ tags:
 1. `Settings -> Pages`
 2. `Build and deployment` 选择 `GitHub Actions`
 
+## Deploy to Myten
+
+生产博客由 Myten 上的自定义 Nginx 实例提供。运行 `npm run deploy:myten` 会先从已登录的 Limen Hub 导出已发布文章与图片，再构建并切换一个新的静态站点 release。草稿不会进入导出包。
+
+Hub 发布时同样会从当前 `main` 构建，并把已发布内容重新合入，因此后续博客代码更新和 Hub 文章共用一条生产站点链路。
+
 ## Project Structure
 
 ```text
