@@ -51,6 +51,22 @@ const coverImage = getPostArtwork(id);
 const readingMinutes = estimateReadingMinutes(articleSource);
 const contentLanguage = inferArticleLanguage(lang, `${title} ${description} ${articleSource}`);
 const topicLabel = getTopicLabel(topic, tags, id);
+const siteBase = Astro.site ?? new URL(Astro.url.origin);
+const canonicalUrl = new URL(Astro.url.pathname, siteBase).href;
+const blogPostingJsonLd = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	headline: title,
+	description,
+	url: canonicalUrl,
+	datePublished: pubDate.toISOString(),
+	dateModified: (updatedDate ?? pubDate).toISOString(),
+	mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+	author: { '@type': 'Person', name: 'Kairong Li', url: new URL('/about/', siteBase).href },
+	articleSection: topicLabel,
+	inLanguage: contentLanguage,
+	keywords: tags,
+}).replace(/</g, '\\u003c');
 const tocHeadings = getReadableHeadings(
 	headings.filter(({ depth }) => depth === 2 || depth === 3),
 	articleSource,
@@ -94,6 +110,7 @@ const relatedPosts = visiblePosts
 <html lang={contentLanguage}>
 	<head>
 		<BaseHead title={title} description={description} image={heroImage ?? coverImage?.src} />
+		<script type="application/ld+json" set:html={blogPostingJsonLd} />
 	</head>
 	<body>
 		{showReadingProgress && <ReadingProgress />}

@@ -74,6 +74,7 @@ if compgen -G "${IMPORT_ROOT}/media/*" >/dev/null; then
 fi
 
 cd "${REPO_ROOT}"
+npm run check
 npm run build
 
 ssh "${DEPLOY_HOST}" sudo install -d -o "${DEPLOY_OWNER}" -g www-data -m 0755 "${RELEASE_DIR}"

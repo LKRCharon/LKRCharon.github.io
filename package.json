@@ -2,8 +2,12 @@
   "name": "my-astro-blog",
   "type": "module",
   "version": "0.0.1",
+  "engines": {
+    "node": ">=22.22.1"
+  },
   "scripts": {
     "dev": "astro dev",
+    "check": "astro check",
     "build": "astro build",
     "deploy:myten": "./scripts/deploy-myten.sh",
     "deploy:seoul": "./scripts/deploy-seoul.sh",
@@ -22,5 +26,11 @@
     "remark-math": "^6.0.0",
     "sharp": "^0.34.5",
     "tailwindcss": "^4.2.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "7.2.0",
+    "typescript": "^6.0.3",
+    "vite": "^7.3.8"
   }
 }

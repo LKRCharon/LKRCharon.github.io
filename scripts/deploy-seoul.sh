@@ -15,6 +15,7 @@ if [[ ! "${RELEASE_ID}" =~ ^[0-9A-Za-z._-]+$ ]]; then
 fi
 
 cd "${REPO_ROOT}"
+npm run check
 npm run build
 
 ssh "${DEPLOY_HOST}" sudo install -d -o "${DEPLOY_OWNER}" -g www-data -m 0755 "${RELEASE_DIR}"

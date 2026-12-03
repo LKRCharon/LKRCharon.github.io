@@ -50,7 +50,7 @@ const artwork = getPostArtwork(post.id);
 					<time datetime={post.data.pubDate.toISOString()}>{formatFullDate(post.data.pubDate)}</time>
 					<span class="separator" aria-hidden="true">·</span>
 					<span>{readingMinutes} min read</span>
-					{hasMeaningfulUpdate && (
+					{post.data.updatedDate && hasMeaningfulUpdate && (
 						<>
 							<span class="separator" aria-hidden="true">·</span>
 							<span>Updated {formatFullDate(post.data.updatedDate)}</span>

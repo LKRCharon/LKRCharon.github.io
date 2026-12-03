@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import { unified } from '@astrojs/markdown-remark';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import sitemap from '@astrojs/sitemap';
@@ -16,10 +17,18 @@ const chartChunk = (id) => {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://blog.limen.codes',
-  integrations: [mdx(), sitemap()],
+  integrations: [
+    mdx({
+      remarkPlugins: [remarkMath],
+      rehypePlugins: [[rehypeKatex, { strict: false, throwOnError: false }]],
+    }),
+    sitemap(),
+  ],
   markdown: {
-    remarkPlugins: [remarkMath],
-    rehypePlugins: [[rehypeKatex, { strict: false, throwOnError: false }]],
+    processor: unified({
+      remarkPlugins: [remarkMath],
+      rehypePlugins: [[rehypeKatex, { strict: false, throwOnError: false }]],
+    }),
     shikiConfig: {
       theme: 'github-light',
     },
