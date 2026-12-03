@@ -4,7 +4,6 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import ArticleAuthor from '../components/article/ArticleAuthor.astro';
 import ArticleHeader from '../components/article/ArticleHeader.astro';
 import ArticleTOC from '../components/article/ArticleTOC.astro';
 import PrevNext from '../components/article/PrevNext.astro';
@@ -115,18 +114,17 @@ const relatedPosts = visiblePosts
 					lang={contentLanguage}
 				/>
 				<div class:list={['article-reading-grid', !showToc && 'article-reading-grid--single']}>
+					{showToc && <ArticleTOC headings={tocHeadings} variant="desktop" lang={contentLanguage} />}
 					<div class="article-reading-column">
 						{showToc && <ArticleTOC headings={tocHeadings} variant="mobile" lang={contentLanguage} />}
 						<div class="prose-content article-body" data-article-body lang={contentLanguage}>
 							<slot />
 						</div>
 					</div>
-					{showToc && <ArticleTOC headings={tocHeadings} variant="desktop" lang={contentLanguage} />}
 				</div>
 				<div class="article-ending-shell">
 					<PrevNext previous={toArticleLink(olderPost)} next={toArticleLink(newerPost)} />
 					<RelatedWriting articles={relatedPosts} />
-					<ArticleAuthor />
 				</div>
 				</article>
 			</main>
@@ -150,34 +148,27 @@ const relatedPosts = visiblePosts
 		--article-code-bg: var(--color-code-bg, var(--color-surface-subtle, #f5f7fa));
 		--article-code-border: var(--color-code-border, var(--color-border, #e1e5eb));
 		--article-gutter: 26px;
-		--article-prose: 500px;
-		--article-toc: 180px;
-		--article-column-gap: 32px;
-		--article-reading-grid: calc(
-			var(--article-prose) + var(--article-toc) + var(--article-column-gap)
-		);
 		width: 100%;
 		min-width: 0;
 		border: 1px solid var(--color-border);
 		border-radius: 4px;
 		background: var(--color-surface);
 		box-shadow: var(--shadow-panel);
-		overflow: hidden;
+		overflow: visible;
 		color: var(--article-text);
 	}
 
 	.article-reading-grid {
 		display: grid;
-		grid-template-columns: minmax(0, var(--article-prose)) var(--article-toc);
-		gap: var(--article-column-gap);
-		width: min(calc(100% - (2 * var(--article-gutter))), var(--article-reading-grid));
+		grid-template-columns: minmax(0, 1fr);
+		width: calc(100% - (2 * var(--article-gutter)));
 		margin-inline: auto;
 		padding-block: 24px 36px;
 	}
 
 	.article-reading-grid--single {
 		display: block;
-		max-width: var(--article-prose);
+		max-width: none;
 	}
 
 	.article-reading-column,
@@ -185,28 +176,34 @@ const relatedPosts = visiblePosts
 		min-width: 0;
 	}
 
+	.article-reading-column,
+	.article-reading-grid > :global(.article-toc--desktop) {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
 	.article-ending-shell {
-		width: min(calc(100% - (2 * var(--article-gutter))), var(--article-reading-grid));
+		width: calc(100% - (2 * var(--article-gutter)));
 		margin-inline: auto;
 		padding-bottom: 28px;
 	}
 
 	.article-ending-shell > :global(*) {
-		max-width: var(--article-prose);
+		max-width: none;
 	}
 
 	.article-page :global(.prose-content) {
 		color: var(--article-text);
-		font-size: 1.09375rem;
-		line-height: 1.68;
+		font-size: 1rem;
+		line-height: 1.62;
 	}
 
 	.article-page :global(.prose-content[lang^='zh']) {
-		line-height: 1.78;
+		line-height: 1.72;
 	}
 
 	.article-page :global(.prose-content > * + *) {
-		margin-top: 1.2em;
+		margin-top: 1.05em;
 	}
 
 	.article-page :global(.prose-content p),
@@ -444,17 +441,6 @@ const relatedPosts = visiblePosts
 		}
 	}
 
-	@media (max-width: 1099px) {
-		.article-reading-grid {
-			display: block;
-			max-width: var(--article-prose);
-		}
-
-		.article-ending-shell {
-			max-width: var(--article-prose);
-		}
-	}
-
 	@media (max-width: 639px) {
 		.article-page {
 			--article-gutter: 16px;
@@ -469,12 +455,12 @@ const relatedPosts = visiblePosts
 		}
 
 		.article-page :global(.prose-content) {
-			font-size: 1.03125rem;
-			line-height: 1.74;
+			font-size: 1rem;
+			line-height: 1.68;
 		}
 
 		.article-page :global(.prose-content[lang^='zh']) {
-			line-height: 1.78;
+			line-height: 1.72;
 		}
 
 		.article-page :global(.prose-content h2) {

@@ -42,8 +42,14 @@ const { headings, variant, lang } = Astro.props;
 	.article-toc--desktop {
 		position: sticky;
 		top: 92px;
+		z-index: 2;
 		display: none;
+		grid-column: 1;
+		grid-row: 1;
+		justify-self: start;
+		width: 180px;
 		max-height: calc(100vh - 124px);
+		margin-left: -240px;
 		align-self: start;
 		overflow-y: auto;
 		overscroll-behavior: contain;
