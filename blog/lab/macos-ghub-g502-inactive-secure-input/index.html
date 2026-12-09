@@ -1,0 +1,293 @@
+<!DOCTYPE html><html lang="zh-CN" data-astro-cid-bvzihdzo> <head><!-- Global Metadata --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f5f5"><meta name="color-scheme" content="light dark"><script>
+	try {
+		const savedTheme = localStorage.getItem('site-theme');
+		const systemTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+		document.documentElement.dataset.theme = savedTheme || systemTheme;
+	} catch {}
+</script><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="sitemap" href="/sitemap-index.xml"><link rel="alternate" type="application/rss+xml" title="Kairong Li" href="https://blog.limen.codes/rss.xml"><meta name="generator" content="Astro v6.4.8"><!-- Canonical URL --><link rel="canonical" href="https://blog.limen.codes/blog/lab/macos-ghub-g502-inactive-secure-input/"><!-- Primary Meta Tags --><title>macOS 下 Logitech G HUB 无法激活有线 G502 HERO：一次从 IOHIDFamily 定位到 Secure Event Input 锁死的完整排查</title><meta name="title" content="macOS 下 Logitech G HUB 无法激活有线 G502 HERO：一次从 IOHIDFamily 定位到 Secure Event Input 锁死的完整排查"><meta name="description" content="记录一次 Apple Silicon Mac（macOS 15.5）上有线 Logitech G502 HERO 能正常移动、却在 G HUB 中持续显示“停用”的完整排查过程：如何通过 ioreg 与内核日志锁定 kIOReturnNotPermitted (0xe00002e2)，排除假线索，并定位到后台持锁进程。"><!-- Open Graph / Facebook --><meta property="og:type" content="website"><meta property="og:url" content="https://blog.limen.codes/blog/lab/macos-ghub-g502-inactive-secure-input/"><meta property="og:title" content="macOS 下 Logitech G HUB 无法激活有线 G502 HERO：一次从 IOHIDFamily 定位到 Secure Event Input 锁死的完整排查"><meta property="og:description" content="记录一次 Apple Silicon Mac（macOS 15.5）上有线 Logitech G502 HERO 能正常移动、却在 G HUB 中持续显示“停用”的完整排查过程：如何通过 ioreg 与内核日志锁定 kIOReturnNotPermitted (0xe00002e2)，排除假线索，并定位到后台持锁进程。"><!-- Twitter --><meta property="twitter:card" content="summary"><meta property="twitter:url" content="https://blog.limen.codes/blog/lab/macos-ghub-g502-inactive-secure-input/"><meta property="twitter:title" content="macOS 下 Logitech G HUB 无法激活有线 G502 HERO：一次从 IOHIDFamily 定位到 Secure Event Input 锁死的完整排查"><meta property="twitter:description" content="记录一次 Apple Silicon Mac（macOS 15.5）上有线 Logitech G502 HERO 能正常移动、却在 G HUB 中持续显示“停用”的完整排查过程：如何通过 ioreg 与内核日志锁定 kIOReturnNotPermitted (0xe00002e2)，排除假线索，并定位到后台持锁进程。"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"macOS 下 Logitech G HUB 无法激活有线 G502 HERO：一次从 IOHIDFamily 定位到 Secure Event Input 锁死的完整排查","description":"记录一次 Apple Silicon Mac（macOS 15.5）上有线 Logitech G502 HERO 能正常移动、却在 G HUB 中持续显示“停用”的完整排查过程：如何通过 ioreg 与内核日志锁定 kIOReturnNotPermitted (0xe00002e2)，排除假线索，并定位到后台持锁进程。","url":"https://blog.limen.codes/blog/lab/macos-ghub-g502-inactive-secure-input/","datePublished":"2026-12-09T00:00:00.000Z","dateModified":"2026-12-09T00:00:00.000Z","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.limen.codes/blog/lab/macos-ghub-g502-inactive-secure-input/"},"author":{"@type":"Person","name":"Kairong Li","url":"https://blog.limen.codes/about/"},"articleSection":"Systems & Infrastructure","inLanguage":"zh-CN","keywords":["macOS","Logitech G HUB","IOHIDFamily","Secure Event Input","排查记录"]}</script><link rel="stylesheet" href="/_astro/SiteLayoutGrid.Baa2G-Ke.css"><link rel="stylesheet" href="/_astro/_..BSS2t8w-.css"></head> <body data-astro-cid-bvzihdzo> <div class="reading-progress" data-reading-progress role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" lang="en" data-astro-cid-lzqrcjaa></div> <a class="skip-link" href="#main-content" lang="en" data-astro-cid-3ef6ksr2>Skip to content</a> <header class="site-header" data-site-header lang="en" data-astro-cid-3ef6ksr2> <div class="site-header__inner" data-astro-cid-3ef6ksr2> <a class="site-wordmark" href="/" aria-label="Kairong Li, home" data-astro-cid-3ef6ksr2>Kairong Li</a> <nav class="desktop-nav" aria-label="Primary navigation" data-astro-cid-3ef6ksr2> <a href="/" class="header-link" data-astro-cid-3ef6ksr2="true" data-astro-cid-eimmu3lg> <span data-astro-cid-eimmu3lg>Home</span> </a> <a href="/blog" class="header-link" aria-current="page" data-astro-cid-3ef6ksr2="true" data-astro-cid-eimmu3lg> <span data-astro-cid-eimmu3lg>Writing</span> </a> <a href="/archive" class="header-link" data-astro-cid-3ef6ksr2="true" data-astro-cid-eimmu3lg> <span data-astro-cid-eimmu3lg>Archive</span> </a> <a href="/topics" class="header-link" data-astro-cid-3ef6ksr2="true" data-astro-cid-eimmu3lg> <span data-astro-cid-eimmu3lg>Categories</span> </a> <a href="/tags" class="header-link" data-astro-cid-3ef6ksr2="true" data-astro-cid-eimmu3lg> <span data-astro-cid-eimmu3lg>Tags</span> </a> <a href="/about" class="header-link" data-astro-cid-3ef6ksr2="true" data-astro-cid-eimmu3lg> <span data-astro-cid-eimmu3lg>About</span> </a> </nav> <div class="site-actions" data-astro-cid-3ef6ksr2> <button class="icon-button theme-button" type="button" aria-label="Toggle dark mode" title="Toggle dark mode" data-theme-toggle data-astro-cid-3ef6ksr2> <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-3ef6ksr2> <path d="M20.2 15.2A8.6 8.6 0 0 1 8.8 3.8 8.9 8.9 0 1 0 20.2 15.2Z" data-astro-cid-3ef6ksr2></path> </svg> <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-3ef6ksr2> <circle cx="12" cy="12" r="4" data-astro-cid-3ef6ksr2></circle> <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" data-astro-cid-3ef6ksr2></path> </svg> </button> <button class="icon-button" type="button" aria-label="Search" aria-haspopup="dialog" aria-controls="site-search" title="Search" data-search-open data-astro-cid-3ef6ksr2> <svg viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-3ef6ksr2> <circle cx="11" cy="11" r="6.75" data-astro-cid-3ef6ksr2></circle> <path d="m16 16 4 4" data-astro-cid-3ef6ksr2></path> </svg> </button> <a class="icon-button desktop-github" href="https://github.com/LKRCharon" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" data-astro-cid-3ef6ksr2> <svg viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-3ef6ksr2> <path fill="currentColor" d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.05-.02-1.91-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .08 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.97a9.3 9.3 0 0 1 2.5.35c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.35 4.8-4.58 5.05.36.32.68.94.68 1.89 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.24 10.24 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z" data-astro-cid-3ef6ksr2></path> </svg> </a> <button class="icon-button menu-button" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-navigation" title="Open menu" data-menu-toggle data-astro-cid-3ef6ksr2> <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-3ef6ksr2> <path d="M4 7.5h16M4 16.5h16" data-astro-cid-3ef6ksr2></path> </svg> <svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-3ef6ksr2> <path d="m6 6 12 12M18 6 6 18" data-astro-cid-3ef6ksr2></path> </svg> </button> </div> </div> <div class="mobile-sheet" id="mobile-navigation" data-mobile-nav hidden data-astro-cid-3ef6ksr2> <nav class="mobile-nav" aria-label="Mobile navigation" data-astro-cid-3ef6ksr2> <a href="/" class="header-link header-link--mobile" data-astro-cid-3ef6ksr2="true" data-astro-cid-eimmu3lg> <span data-astro-cid-eimmu3lg>Home</span> </a> <a href="/blog" class="header-link header-link--mobile" aria-current="page" data-astro-cid-3ef6ksr2="true" data-astro-cid-eimmu3lg> <span data-astro-cid-eimmu3lg>Writing</span> </a> <a href="/archive" class="header-link header-link--mobile" data-astro-cid-3ef6ksr2="true" data-astro-cid-eimmu3lg> <span data-astro-cid-eimmu3lg>Archive</span> </a> <a href="/topics" class="header-link header-link--mobile" data-astro-cid-3ef6ksr2="true" data-astro-cid-eimmu3lg> <span data-astro-cid-eimmu3lg>Categories</span> </a> <a href="/tags" class="header-link header-link--mobile" data-astro-cid-3ef6ksr2="true" data-astro-cid-eimmu3lg> <span data-astro-cid-eimmu3lg>Tags</span> </a> <a href="/about" class="header-link header-link--mobile" data-astro-cid-3ef6ksr2="true" data-astro-cid-eimmu3lg> <span data-astro-cid-eimmu3lg>About</span> </a> <a class="mobile-github" href="https://github.com/LKRCharon" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" data-astro-cid-3ef6ksr2> <svg viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-3ef6ksr2> <path fill="currentColor" d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.05-.02-1.91-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .08 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.97a9.3 9.3 0 0 1 2.5.35c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.35 4.8-4.58 5.05.36.32.68.94.68 1.89 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.24 10.24 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z" data-astro-cid-3ef6ksr2></path> </svg> </a> </nav> </div> </header> <dialog class="site-search" id="site-search" lang="en" aria-labelledby="site-search-title" data-search-dialog data-search-index-url="/search-index.json"> <div class="site-search__panel"> <span id="site-search-title" class="visually-hidden">Search</span> <div class="site-search__field"> <svg viewBox="0 0 24 24" aria-hidden="true"> <circle cx="11" cy="11" r="6.75"></circle> <path d="m16 16 4 4"></path> </svg> <label class="visually-hidden" for="site-search-input">Search writing</label> <input id="site-search-input" type="search" placeholder="Search writing" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="site-search-results" aria-expanded="false" data-search-input> <button type="button" aria-label="Close search" title="Close search" data-search-close> <svg viewBox="0 0 24 24" aria-hidden="true"> <path d="m6 6 12 12M18 6 6 18"></path> </svg> </button> </div> <div class="site-search__body"> <div class="site-search__group-heading" data-search-group-heading> <span>Writing</span> <span data-search-count></span> </div> <ul id="site-search-results" class="site-search__results" role="listbox" data-search-results></ul> <p class="site-search__empty" data-search-empty hidden>No results found</p> <p class="visually-hidden" aria-live="polite" aria-atomic="true" data-search-status></p> </div> </div> </dialog> <script type="module" src="/_astro/SearchDialog.astro_astro_type_script_index_0_lang.B5Hy3_H-.js"></script> <script type="module">const u=()=>{for(const a of document.querySelectorAll("[data-site-header]")){if(a.dataset.initialized==="true")continue;const t=a.querySelector("[data-menu-toggle]"),i=a.querySelector("[data-mobile-nav]"),r=a.querySelector("[data-theme-toggle]");if(!t||!i)continue;a.dataset.initialized="true";const n=(e=!1)=>{t.setAttribute("aria-expanded","false"),t.setAttribute("aria-label","Open menu"),t.title="Open menu",i.hidden=!0,e&&t.focus()},c=()=>{t.setAttribute("aria-expanded","true"),t.setAttribute("aria-label","Close menu"),t.title="Close menu",i.hidden=!1,i.querySelector("a")?.focus()},l=()=>{try{return localStorage.getItem("site-theme")}catch{return null}},o=()=>{if(!r)return;const d=(document.documentElement.dataset.theme==="dark"?"light":"dark")==="dark"?"Use dark mode":"Use light mode";r.setAttribute("aria-label",d),r.title=d},s=(e,d=!1)=>{if(document.documentElement.dataset.theme=e,d)try{localStorage.setItem("site-theme",e)}catch{}o()};o(),r?.addEventListener("click",()=>{s(document.documentElement.dataset.theme==="dark"?"light":"dark",!0)}),window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",e=>{l()||s(e.matches?"dark":"light")}),t.addEventListener("click",()=>{t.getAttribute("aria-expanded")==="true"?n():c()}),document.addEventListener("keydown",e=>{e.key==="Escape"&&t.getAttribute("aria-expanded")==="true"&&(e.preventDefault(),n(!0))}),document.addEventListener("pointerdown",e=>{t.getAttribute("aria-expanded")==="true"&&e.target instanceof Node&&!a.contains(e.target)&&n()}),i.addEventListener("click",e=>{e.target instanceof Element&&e.target.closest("a")&&n()}),document.addEventListener("site-search:open",()=>n()),window.matchMedia("(min-width: 960px)").addEventListener("change",e=>{e.matches&&n()})}};u();</script> <div class="site-layout site-layout--article" data-astro-cid-vphtm7km> <aside class="site-sidebar site-sidebar--left" aria-label="Author and categories" data-astro-cid-tsjpbpoz>  <section class="widget profile-widget" aria-label="Author" data-astro-cid-tsjpbpoz> <div class="profile-avatar" aria-hidden="true" data-astro-cid-tsjpbpoz>KL</div> <h2 data-astro-cid-tsjpbpoz>Kairong Li</h2> <div class="profile-stats" data-astro-cid-tsjpbpoz> <a href="/archive/" aria-label="5 posts" data-astro-cid-tsjpbpoz> <strong data-astro-cid-tsjpbpoz>5</strong><span data-astro-cid-tsjpbpoz>Posts</span> </a> <a href="/topics/" aria-label="4 categories" data-astro-cid-tsjpbpoz> <strong data-astro-cid-tsjpbpoz>4</strong><span data-astro-cid-tsjpbpoz>Categories</span> </a> <a href="/tags/" aria-label="20 tags" data-astro-cid-tsjpbpoz> <strong data-astro-cid-tsjpbpoz>20</strong><span data-astro-cid-tsjpbpoz>Tags</span> </a> </div> <a class="profile-follow" href="https://github.com/LKRCharon" target="_blank" rel="noopener noreferrer" data-astro-cid-tsjpbpoz>Follow</a> <nav class="profile-social" aria-label="Social links" data-astro-cid-tsjpbpoz> <a href="https://github.com/LKRCharon" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" data-astro-cid-tsjpbpoz> <svg viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-tsjpbpoz><path fill="currentColor" d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.05-.02-1.91-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .08 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.97a9.3 9.3 0 0 1 2.5.35c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.35 4.8-4.58 5.05.36.32.68.94.68 1.89 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.24 10.24 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z" data-astro-cid-tsjpbpoz></path></svg> </a> <a href="/rss.xml" aria-label="RSS" title="RSS" data-astro-cid-tsjpbpoz> <svg viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-tsjpbpoz><circle cx="5" cy="19" r="1.5" fill="currentColor" data-astro-cid-tsjpbpoz></circle><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" data-astro-cid-tsjpbpoz></path></svg> </a> </nav> </section> <section class="widget category-widget" aria-labelledby="sidebar-categories" data-astro-cid-tsjpbpoz> <h3 id="sidebar-categories" data-astro-cid-tsjpbpoz>Categories</h3> <ul data-astro-cid-tsjpbpoz> <li data-astro-cid-tsjpbpoz> <a href="/topics/algorithms/" data-astro-cid-tsjpbpoz> <span data-astro-cid-tsjpbpoz>Algorithms</span> <span class="widget-count" data-astro-cid-tsjpbpoz>1</span> </a> </li><li data-astro-cid-tsjpbpoz> <a href="/topics/research-engineering/" data-astro-cid-tsjpbpoz> <span data-astro-cid-tsjpbpoz>Research Engineering</span> <span class="widget-count" data-astro-cid-tsjpbpoz>2</span> </a> </li><li data-astro-cid-tsjpbpoz> <a href="/topics/systems-infrastructure/" data-astro-cid-tsjpbpoz> <span data-astro-cid-tsjpbpoz>Systems &amp; Infrastructure</span> <span class="widget-count" data-astro-cid-tsjpbpoz>1</span> </a> </li><li data-astro-cid-tsjpbpoz> <a href="/topics/tools-design/" data-astro-cid-tsjpbpoz> <span data-astro-cid-tsjpbpoz>Tools &amp; Design</span> <span class="widget-count" data-astro-cid-tsjpbpoz>1</span> </a> </li> </ul> </section>  </aside>  <main id="main-content" class="article-page" data-article-page data-astro-cid-bvzihdzo> <article aria-labelledby="article-title" data-astro-cid-bvzihdzo> <header class="article-header" data-astro-cid-wynq62ua>  <div class="article-header__inner" data-astro-cid-wynq62ua> <nav class="article-breadcrumb" aria-label="Breadcrumb" lang="en" data-astro-cid-wynq62ua> <a href="/blog/" data-astro-cid-wynq62ua>Writing</a> <span aria-hidden="true" data-astro-cid-wynq62ua>/</span> <span data-astro-cid-wynq62ua>Systems &amp; Infrastructure</span> </nav> <h1 id="article-title" data-astro-cid-wynq62ua>macOS 下 Logitech G HUB 无法激活有线 G502 HERO：一次从 IOHIDFamily 定位到 Secure Event Input 锁死的完整排查</h1> <p class="article-deck" data-astro-cid-wynq62ua>记录一次 Apple Silicon Mac（macOS 15.5）上有线 Logitech G502 HERO 能正常移动、却在 G HUB 中持续显示“停用”的完整排查过程：如何通过 ioreg 与内核日志锁定 kIOReturnNotPermitted (0xe00002e2)，排除假线索，并定位到后台持锁进程。</p> <div class="article-header__meta" data-astro-cid-wynq62ua> <div class="article-meta" lang="en" data-astro-cid-zi2wlw4j> <div class="article-meta__dates" aria-label="Article details" data-astro-cid-zi2wlw4j> <span data-astro-cid-zi2wlw4j><span class="article-meta__label" data-astro-cid-zi2wlw4j>Published</span> <time datetime="2026-12-09T00:00:00.000Z"> Dec 9, 2026 </time></span>  <span class="article-meta__separator" aria-hidden="true" data-astro-cid-zi2wlw4j>·</span> <span data-astro-cid-zi2wlw4j>7 min read</span> </div> <ul class="article-meta__tags" aria-label="Article tags" lang="zh-CN" data-astro-cid-zi2wlw4j> <li data-astro-cid-zi2wlw4j> <a href="/tags/macos/" data-astro-cid-zi2wlw4j>macOS</a> </li><li data-astro-cid-zi2wlw4j> <a href="/tags/logitech-g-hub/" data-astro-cid-zi2wlw4j>Logitech G HUB</a> </li><li data-astro-cid-zi2wlw4j> <a href="/tags/iohidfamily/" data-astro-cid-zi2wlw4j>IOHIDFamily</a> </li> </ul> </div> </div>  </div> </header> <div class="article-reading-grid" data-astro-cid-bvzihdzo> <aside class="article-toc article-toc--desktop" aria-label="On this page" lang="en" data-astro-cid-tq3mgymw><p class="article-toc__title" data-astro-cid-tq3mgymw>On this page</p><div lang="zh-CN" data-astro-cid-tq3mgymw><ol class="article-toc__list"> <li> <a data-toc-link href="#一环境与初始现象">一、环境与初始现象</a>  </li><li> <a data-toc-link href="#二深入-ioregistry为什么鼠标能动g-hub-却停用">二、深入 IORegistry：为什么鼠标能动，G HUB 却停用</a>  </li><li> <a data-toc-link href="#三抓到内核报错client-not-permitted-0xe00002e2">三、抓到内核报错：Client not permitted (0xe00002e2)</a> <ol> <li><a data-toc-link href="#顺手排掉两个容易误导的假线索">顺手排掉两个容易误导的假线索</a></li> </ol> </li><li> <a data-toc-link href="#四核心突破tcc-放行了为什么内核还报-client-not-permitted">四、核心突破：TCC 放行了，为什么内核还报 Client not permitted</a>  </li><li> <a data-toc-link href="#五单变量验证避开-loginwindow-障眼法找到最后一把锁">五、单变量验证：避开 loginwindow 障眼法，找到最后一把锁</a> <ol> <li><a data-toc-link href="#1-锁屏再解锁锁没解掉显示-pid-变成-loginwindow">1. 锁屏再解锁：锁没解掉，显示 PID 变成 loginwindow</a></li><li><a data-toc-link href="#2-彻底清空-wps-及后台助手锁依然存在">2. 彻底清空 WPS 及后台助手：锁依然存在</a></li><li><a data-toc-link href="#3-单变量退出-bitwarden-桌面端锁瞬间清空g502-立刻激活">3. 单变量退出 Bitwarden 桌面端：锁瞬间清空，G502 立刻激活</a></li> </ol> </li><li> <a data-toc-link href="#六结论与速查清单">六、结论与速查清单</a> <ol> <li><a data-toc-link href="#根因归纳">根因归纳</a></li><li><a data-toc-link href="#以后遇到同样问题时的-10-秒速查命令">以后遇到同样问题时的 10 秒速查命令</a></li> </ol> </li> </ol></div></aside> <div class="article-reading-column" data-astro-cid-bvzihdzo> <details class="article-toc article-toc--mobile" data-mobile-toc lang="en" data-astro-cid-tq3mgymw><summary data-astro-cid-tq3mgymw><span data-astro-cid-tq3mgymw>On this page</span><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" data-astro-cid-tq3mgymw><path d="m5.5 7.5 4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" data-astro-cid-tq3mgymw></path></svg></summary><nav aria-label="On this page" lang="zh-CN" data-astro-cid-tq3mgymw><ol class="article-toc__list"> <li> <a data-toc-link href="#一环境与初始现象">一、环境与初始现象</a>  </li><li> <a data-toc-link href="#二深入-ioregistry为什么鼠标能动g-hub-却停用">二、深入 IORegistry：为什么鼠标能动，G HUB 却停用</a>  </li><li> <a data-toc-link href="#三抓到内核报错client-not-permitted-0xe00002e2">三、抓到内核报错：Client not permitted (0xe00002e2)</a> <ol> <li><a data-toc-link href="#顺手排掉两个容易误导的假线索">顺手排掉两个容易误导的假线索</a></li> </ol> </li><li> <a data-toc-link href="#四核心突破tcc-放行了为什么内核还报-client-not-permitted">四、核心突破：TCC 放行了，为什么内核还报 Client not permitted</a>  </li><li> <a data-toc-link href="#五单变量验证避开-loginwindow-障眼法找到最后一把锁">五、单变量验证：避开 loginwindow 障眼法，找到最后一把锁</a> <ol> <li><a data-toc-link href="#1-锁屏再解锁锁没解掉显示-pid-变成-loginwindow">1. 锁屏再解锁：锁没解掉，显示 PID 变成 loginwindow</a></li><li><a data-toc-link href="#2-彻底清空-wps-及后台助手锁依然存在">2. 彻底清空 WPS 及后台助手：锁依然存在</a></li><li><a data-toc-link href="#3-单变量退出-bitwarden-桌面端锁瞬间清空g502-立刻激活">3. 单变量退出 Bitwarden 桌面端：锁瞬间清空，G502 立刻激活</a></li> </ol> </li><li> <a data-toc-link href="#六结论与速查清单">六、结论与速查清单</a> <ol> <li><a data-toc-link href="#根因归纳">根因归纳</a></li><li><a data-toc-link href="#以后遇到同样问题时的-10-秒速查命令">以后遇到同样问题时的 10 秒速查命令</a></li> </ol> </li> </ol></nav></details> <div class="prose-content article-body" data-article-body lang="zh-CN" data-astro-cid-bvzihdzo>  <p>在 Apple Silicon Mac（macOS 15.5）上使用有线 Logitech G502 HERO 时，遇到一个很典型但容易走弯路的问题：鼠标本身能正常移动和点击，插拔时 Logitech G HUB 里的设备卡片也能正常出现和消失，但卡片一直处于“<strong>停用</strong>”状态，提示“请唤醒设备或打开设备电源”。</p>
+<p>网上流传的常见说法包括“重装 G HUB”“重置输入监控权限”“关闭 Edge/Brave/Chrome”“换掉 USB Hub”等。为了避免把相关性当成根因、也不破坏现有配置，这次排查全程坚持<strong>只读取证 + 单变量可逆验证</strong>，最终从 macOS 内核 <code>IOHIDFamily</code> 报错一路追到了真正原因：<strong>系统的 <code>Secure Event Input</code>（安全事件输入）防窃听锁被后台程序长期持有未释放</strong>。</p>
+<p>本文完整记录了排查思路、关键命令、遇到的干扰项，以及验证闭环。</p>
+<h2 id="一环境与初始现象">一、环境与初始现象</h2>
+<ul>
+<li><strong>硬件</strong>：有线 Logitech G502 HERO（VID <code>0x046d</code>，PID <code>0xc08b</code>），经 VIA Labs USB Hub 连接。</li>
+<li><strong>系统与软件</strong>：Apple Silicon Mac，macOS 15.5，Logitech G HUB <code>2026.8.1032159</code>（已从 <code>2026.7</code> 升级，问题依旧）。</li>
+<li><strong>核心现象</strong>：
+<ul>
+<li>拔掉鼠标，G HUB 中的 G502 卡片消失；插上后卡片出现，但始终显示“停用”。</li>
+<li>鼠标在 macOS 中的光标移动和按键点击本身是正常的。</li>
+</ul>
+</li>
+<li><strong>已先行排除的常规项</strong>：
+<ul>
+<li><code>system_profiler</code> / USB 列表与统一日志确认 USB 枚举正常（<code>0x046d/c08b</code>），无枚举错误；<code>hidutil list</code> 能看到 G502 的鼠标与键盘 HID 接口。</li>
+<li>macOS“隐私与安全性 -> 输入监控”中已开启 <code>Logitech G HUB Agent</code> 与 <code>lghub_ui.app</code>；辅助功能权限也已开启，且 <code>tccd</code> 日志确认权限为 <code>Allowed</code>。</li>
+<li><code>lghub_agent</code> 代码签名验证通过（Team ID <code>QED4VVPZWA</code>）。</li>
+<li>多次重启 G HUB、单独退出 Edge 均未解决；本机未安装 Karabiner、BetterTouchTool、SteerMouse、USB Overdrive、Mos 等输入拦截工具。</li>
+</ul>
+</li>
+</ul>
+<h2 id="二深入-ioregistry为什么鼠标能动g-hub-却停用">二、深入 IORegistry：为什么鼠标能动，G HUB 却停用</h2>
+<p>既然 USB 枚举正常，问题一定卡在 <strong>G HUB 与鼠标的 HID 控制通信层</strong>。第一步先只读检查 G502 HERO 在 macOS <code>IORegistry</code> 中的完整节点树：</p>
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1">ioreg</span><span style="color:#005CC5"> -r</span><span style="color:#005CC5"> -n</span><span style="color:#032F62"> "G502 HERO Gaming Mouse"</span><span style="color:#005CC5"> -l</span><span style="color:#005CC5"> -w</span><span style="color:#005CC5"> 0</span></span></code></pre>
+<p>结果清楚地暴露了 G502 HERO 的两个 USB HID 接口分工：</p>
+<ol>
+<li><strong><code>IOUSBHostInterface@0</code>（标准鼠标接口）</strong>
+<ul>
+<li><code>PrimaryUsagePage=1, PrimaryUsage=2</code>（Mouse）。</li>
+<li>由 <code>AppleUserUSBHostHIDDevice</code> -> <code>AppleUserHIDEventDriver</code> 接管并接入 <code>WindowServer</code>。</li>
+<li><code>InputReportCount</code> 达到数百万次且随移动实时增长，说明普通鼠标输入通道完全健康。</li>
+</ul>
+</li>
+<li><strong><code>IOUSBHostInterface@1</code>（复合接口：键盘 + Logitech HID++）</strong>
+<ul>
+<li><code>DeviceUsagePairs</code> 同时声明了：
+<ul>
+<li><code>UsagePage=1, Usage=6</code>（<strong>Keyboard</strong>，<code>PrimaryUsagePage=1, PrimaryUsage=6</code>，<code>RequiresTCCAuthorization=Yes</code>）</li>
+<li><code>UsagePage=12, Usage=1</code>（Consumer）与 <code>UsagePage=1, Usage=128</code>（System Control）</li>
+<li><code>UsagePage=65280 (0xFF00), Usage=1 / 2</code>（<strong>Logitech HID++ 短/长报告通道</strong>，Report ID <code>16</code>/<code>17</code>）</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<p>紧接着，看 Interface 1 下 <code>lghub_agent</code> 创建的 <code>IOHIDLibUserClient</code> 状态，直接抓到了第一个实锤：</p>
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>IOUserClientCreator = "pid 68053, lghub_agent"</span></span>
+<span class="line"><span>DebugState = {</span></span>
+<span class="line"><span>  "ClientSeized"=No,</span></span>
+<span class="line"><span>  "ClientOptions"=0,</span></span>
+<span class="line"><span>  "Privileged"=No,</span></span>
+<span class="line"><span>  "SetReportErrCnt"=1228,</span></span>
+<span class="line"><span>  "SetReportCnt"=0,</span></span>
+<span class="line"><span>  "ClientOpened"=Yes,</span></span>
+<span class="line"><span>  "ClientSuspended"=No</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>关键数据一目了然：</p>
+<ul>
+<li><strong><code>SetReportCnt = 0</code></strong>：<code>lghub_agent</code> 启动以来，向 G502 的 HID++ 接口<strong>一次都没发成功过</strong>。</li>
+<li><strong><code>SetReportErrCnt = 1228</code> 且每分钟稳定 +1</strong>（几分钟内观测到从 <code>1228</code> 递增到 <code>1229</code>、<code>1230</code>、<code>1234</code>）。</li>
+<li>同一接口上的其他客户端（包括后台同时运行的 Logi Options+）均为 <code>ClientSeized=No</code>，说明<strong>不存在独占锁冲突</strong>。</li>
+</ul>
+<h2 id="三抓到内核报错client-not-permitted-0xe00002e2">三、抓到内核报错：<code>Client not permitted (0xe00002e2)</code></h2>
+<p>既然每分钟都在同一秒（例如每分钟的 <code>:25</code> 秒）递增一次 <code>SetReportErrCnt</code>，直接按该时间窗口过滤系统统一日志：</p>
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1">/usr/bin/log</span><span style="color:#032F62"> show</span><span style="color:#005CC5"> --start</span><span style="color:#032F62"> "2026-12-09 15:56:24"</span><span style="color:#005CC5"> --end</span><span style="color:#032F62"> "2026-12-09 15:56:27"</span><span style="color:#005CC5"> \</span></span>
+<span class="line"><span style="color:#005CC5">  --style</span><span style="color:#032F62"> compact</span><span style="color:#005CC5"> \</span></span>
+<span class="line"><span style="color:#005CC5">  --predicate</span><span style="color:#032F62"> 'eventMessage CONTAINS "IOHIDLibUserClient" OR process == "lghub_agent"'</span></span></code></pre>
+<p>日志中立刻出现精确对应的内核错误（同一线程 <code>f99c6</code>）：</p>
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>kernel[0:f99c6] (IOHIDFamily) IOHIDLibUserClient:0x10001bdf3 Client not permitted</span></span>
+<span class="line"><span>kernel[0:f99c6] (IOHIDFamily) IOHIDLibUserClient:0x10001bdf3 setReport failed: 0xe00002e2</span></span>
+<span class="line"><span>lghub_agent[68053:f99c6] (TCC) TCCAccessRequest() IPC</span></span></code></pre>
+<p><code>0xe00002e2</code> 对应的 IOKit 错误码是 <strong><code>kIOReturnNotPermitted</code></strong>。</p>
+<p>到这里，G HUB 的表象已经完全解释清楚了：</p>
+<ul>
+<li>G HUB 能收到 USB 设备的接入/移除事件，因此卡片会正常出现或消失。</li>
+<li>但每当 <code>lghub_agent</code> 试图通过 Interface 1 发送 HID++ 握手报告（<code>setReport</code>）时，请求在<strong>macOS 内核 <code>IOHIDFamily</code> 的权限检查层</strong>就直接被以 <code>0xe00002e2</code> 拦回，连 USB 总线都没有到达。因此 G HUB 永远收不到鼠标响应，只能显示“停用”。</li>
+</ul>
+<h3 id="顺手排掉两个容易误导的假线索">顺手排掉两个容易误导的假线索</h3>
+<ol>
+<li><strong><code>com.logi.ghub.hidfilter</code> 驱动扩展处于 <code>[activated waiting for user]</code></strong>
+<ul>
+<li><code>systemextensionsctl list</code> 确实显示该 DriverKit 扩展未启用。</li>
+<li>但检查 <code>/Applications/lghub.app/Contents/Library/SystemExtensions/com.logi.ghub.hidfilter.dext/Info.plist</code> 中的 <code>IOKitPersonalities</code> 可确认，它仅匹配 <code>G600</code>（PID <code>0xc24a</code>）和 <code>G602</code>（PID <code>0xc537</code>），<strong>不包含 G502 HERO（<code>0xc08b</code>）</strong>。</li>
+</ul>
+</li>
+<li><strong><code>lghub_agent</code> 的 TCC 输入监控权限是否失效</strong>
+<ul>
+<li>翻查 <code>tccd</code> 历史日志确认，<code>sandboxd</code> 为 <code>com.logi.ghub.agent</code> 查询 <code>kTCCServiceListenEvent</code> 时，返回的是 <code>authValue=2</code>（Allowed）。也就是说，TCC 层面其实是放行的。</li>
+</ul>
+</li>
+</ol>
+<h2 id="四核心突破tcc-放行了为什么内核还报-client-not-permitted">四、核心突破：TCC 放行了，为什么内核还报 <code>Client not permitted</code></h2>
+<p>既然 TCC 输入监控已经允许，还有什么系统机制会让 macOS 内核 <code>IOHIDFamily</code> 拒绝非特权客户端（<code>Privileged=No</code>）操作键盘类 HID 设备？</p>
+<p>答案指向了 macOS 的 <strong><code>Secure Event Input</code></strong>（安全事件输入）机制。</p>
+<p>在 macOS 中，当光标位于密码框或安全输入组件中时，应用会调用 <code>EnableSecureEventInput</code> / <code>CGSSetSecureEventInput</code> 开启安全输入，防止第三方后台程序窃听键盘。由于 G502 HERO 把 HID++ 控制通道与键盘 HID 用途复用在同一个 <code>IOUSBHostInterface@1</code> 上，内核把整个 Interface 1 按键盘设备保护；只要当前桌面会话处于 <code>Secure Event Input</code> 状态，内核就会将非特权键盘类 <code>IOHIDLibUserClient</code> 置为不可访问，导致 <code>setReport</code> 持续返回 <code>kIOReturnNotPermitted (0xe00002e2)</code>。</p>
+<p>用只读命令检查当前会话的 <code>Secure Event Input</code> 状态：</p>
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1">ioreg</span><span style="color:#005CC5"> -n</span><span style="color:#032F62"> Root</span><span style="color:#005CC5"> -d</span><span style="color:#005CC5"> 1</span><span style="color:#005CC5"> -l</span><span style="color:#005CC5"> -w</span><span style="color:#005CC5"> 0</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> grep</span><span style="color:#005CC5"> -o</span><span style="color:#032F62"> '"kCGSSessionSecureInputPID"=[0-9]*'</span></span></code></pre>
+<p>以及通过 Carbon API 直接确认布尔状态：</p>
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1">python3</span><span style="color:#005CC5"> -c</span><span style="color:#032F62"> '</span></span>
+<span class="line"><span style="color:#032F62">import ctypes</span></span>
+<span class="line"><span style="color:#032F62">carbon = ctypes.CDLL("/System/Library/Frameworks/Carbon.framework/Carbon")</span></span>
+<span class="line"><span style="color:#032F62">carbon.IsSecureEventInputEnabled.restype = ctypes.c_bool</span></span>
+<span class="line"><span style="color:#032F62">print("IsSecureEventInputEnabled():", carbon.IsSecureEventInputEnabled())</span></span>
+<span class="line"><span style="color:#032F62">'</span></span></code></pre>
+<p>实测结果：</p>
+<ul>
+<li><code>IsSecureEventInputEnabled()</code> 返回 <strong><code>True</code></strong>。</li>
+<li><code>kCGSSessionSecureInputPID</code> 指向一个自开机起已连续运行超过 29 小时的进程：<strong><code>cn.wps.wpslaunchhelper</code></strong>（WPS Office 的登录项后台助手）。</li>
+</ul>
+<h2 id="五单变量验证避开-loginwindow-障眼法找到最后一把锁">五、单变量验证：避开 <code>loginwindow</code> 障眼法，找到最后一把锁</h2>
+<p>接下来的验证过程非常值得记录，因为很容易在第二步被 macOS 的显示机制误导：</p>
+<h3 id="1-锁屏再解锁锁没解掉显示-pid-变成-loginwindow">1. 锁屏再解锁：锁没解掉，显示 PID 变成 <code>loginwindow</code></h3>
+<p>先尝试最温和的办法（<code>Control + Command + Q</code> 锁屏再解锁）。复查发现：</p>
+<ul>
+<li><code>IsSecureEventInputEnabled()</code> 仍然为 <code>True</code>。</li>
+<li><code>kCGSSessionSecureInputPID</code> 从 <code>cn.wps.wpslaunchhelper</code> 变成了 <strong><code>loginwindow</code></strong>。</li>
+<li>日志显示解锁时 <code>loginwindow</code> 已经调用了 <code>CGSSetSecureEventInput: 0</code>，但 <code>SetReportErrCnt</code> 仍在继续递增。</li>
+</ul>
+<h3 id="2-彻底清空-wps-及后台助手锁依然存在">2. 彻底清空 WPS 及后台助手：锁依然存在</h3>
+<p>接着停止了全部 WPS 进程（包括用 <code>launchctl bootout</code> 停止会被 <code>launchd</code> 自动拉起的 <code>cn.wps.wpslaunchhelper</code>），并再次锁屏、改为手动输入登录密码解锁。结果：</p>
+<ul>
+<li>系统中已无任何 WPS 进程。</li>
+<li><code>IsSecureEventInputEnabled()</code> 依然为 <code>True</code>，<code>kCGSSessionSecureInputPID</code> 依然停留在 <code>loginwindow</code>。</li>
+</ul>
+<p>这里的关键在于 macOS 的行为特点：<strong><code>kCGSSessionSecureInputPID</code> 只记录最近一次上锁的 PID</strong>。当多个进程叠加持有 <code>Secure Event Input</code> 时，锁屏会把该字段更新为 <code>loginwindow</code>；解锁后即使 <code>loginwindow</code> 释放了自己那一份，只要还有另一个后台进程持锁未放，<code>IsSecureEventInputEnabled()</code> 就会维持 <code>True</code>，而 <code>kCGSSessionSecureInputPID</code> 并不会自动回退显示原来的持锁进程。</p>
+<h3 id="3-单变量退出-bitwarden-桌面端锁瞬间清空g502-立刻激活">3. 单变量退出 <code>Bitwarden</code> 桌面端：锁瞬间清空，G502 立刻激活</h3>
+<p>检查当时运行中的密码管理与安全输入高发应用，发现后台常驻着 <strong><code>Bitwarden</code> 桌面端</strong>。在不关闭 Edge/Chrome、不拔插鼠标、不动 G HUB 的前提下，仅退出 <code>Bitwarden</code> 桌面端，立刻复查：</p>
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>IsSecureEventInputEnabled(): False</span></span>
+<span class="line"><span>(kCGSSessionSecureInputPID 已完全消失)</span></span></code></pre>
+<p>不到 30 秒，等 <code>lghub_agent</code> 走到下一个整分重试点后再次检查 <code>ioreg</code> 与系统日志：</p>
+<ul>
+<li>内核日志中 <strong><code>0</code> 条</strong> <code>Client not permitted</code> / <code>setReport failed: 0xe00002e2</code>。</li>
+<li><code>IOHIDLibUserClient</code> 的 <strong><code>SetReportErrCnt</code> 彻底停留在 <code>1248</code></strong>，不再增长。</li>
+<li><strong><code>SetReportCnt</code> 从持续 20 多小时的 <code>0</code> 瞬间飙升至 <code>449</code></strong>。</li>
+<li>Interface 1 的 <strong><code>InputReportCount</code> 从停滞已久的 <code>17</code> 升至 <code>925</code></strong>（鼠标正常回传 HID++ 数据）。</li>
+<li>G HUB 界面中的 G502 HERO 卡片立即从“停用”变为可操作的激活状态。</li>
+</ul>
+<p>整个恢复过程保持了以下控制变量完全不变：</p>
+<ul>
+<li>Edge 和 Chrome 均未关闭；</li>
+<li>Logi Options+ 未关闭；</li>
+<li>VIA Labs USB Hub 和 G502 均未拔插；</li>
+<li>未重启 <code>lghub_agent</code>，未重装 G HUB，未重置任何 TCC 权限，也未启用 <code>com.logi.ghub.hidfilter</code>。</li>
+</ul>
+<h2 id="六结论与速查清单">六、结论与速查清单</h2>
+<h3 id="根因归纳">根因归纳</h3>
+<ol>
+<li><strong>直接技术根因</strong>：G502 HERO 的 1 号 USB HID 接口复用了键盘用途与 Logitech HID++ 通道；当 macOS 会话被锁定在 <code>Secure Event Input</code> 状态时，内核 <code>IOHIDFamily</code> 会以 <code>kIOReturnNotPermitted (0xe00002e2)</code> 拦截 <code>lghub_agent</code> 的所有 <code>setReport</code> 握手包，导致设备能枚举、能移动，但在 G HUB 中始终“停用”。</li>
+<li><strong>本机触发源</strong>：至少 <strong><code>Bitwarden</code> 桌面端</strong>在后台持续持有 <code>Secure Event Input</code> 锁（退出它的瞬间锁彻底归零）；最初排查时 <strong><code>cn.wps.wpslaunchhelper</code></strong> 同样出现在 <code>kCGSSessionSecureInputPID</code> 中，很可能是两者叠加持锁。</li>
+<li><strong>为什么网上常见“浏览器导致 G HUB 停用”</strong>：浏览器里的密码输入框（或密码管理器扩展）同样会触发 <code>Secure Event Input</code>，机理一致，只是在不同机器上卡住锁的进程不同。</li>
+</ol>
+<h3 id="以后遇到同样问题时的-10-秒速查命令">以后遇到同样问题时的 10 秒速查命令</h3>
+<ol>
+<li><strong>先查 <code>Secure Event Input</code> 是否被锁住</strong>：</li>
+</ol>
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1">ioreg</span><span style="color:#005CC5"> -n</span><span style="color:#032F62"> Root</span><span style="color:#005CC5"> -d</span><span style="color:#005CC5"> 1</span><span style="color:#005CC5"> -l</span><span style="color:#005CC5"> -w</span><span style="color:#005CC5"> 0</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> grep</span><span style="color:#005CC5"> -o</span><span style="color:#032F62"> '"kCGSSessionSecureInputPID"=[0-9]*'</span></span></code></pre>
+<p>若输出了 PID，用 <code>ps -p &#x3C;PID></code> 查看对应程序；如果输出指向 <code>loginwindow</code>，不要急着重启系统，优先退出重开<strong>密码管理器（Bitwarden / 1Password 等）</strong>、<strong>WPS 等后台助手</strong>或<strong>停留在密码框的浏览器标签页</strong>。</p>
+<ol start="2">
+<li><strong>确认是否是内核拦截 <code>setReport</code></strong>：</li>
+</ol>
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1">ioreg</span><span style="color:#005CC5"> -r</span><span style="color:#005CC5"> -n</span><span style="color:#032F62"> "G502 HERO Gaming Mouse"</span><span style="color:#005CC5"> -l</span><span style="color:#005CC5"> -w</span><span style="color:#005CC5"> 0</span><span style="color:#D73A49"> |</span><span style="color:#6F42C1"> grep</span><span style="color:#005CC5"> -E</span><span style="color:#032F62"> 'IOUserClientCreator|SetReportErrCnt'</span></span></code></pre>
+<p>如果看到 <code>lghub_agent</code> 的 <code>SetReportCnt=0</code> 且 <code>SetReportErrCnt</code> 持续递增，再配合查看 <code>IOHIDFamily</code> 日志：</p>
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1">/usr/bin/log</span><span style="color:#032F62"> show</span><span style="color:#005CC5"> --last</span><span style="color:#032F62"> 3m</span><span style="color:#005CC5"> --style</span><span style="color:#032F62"> compact</span><span style="color:#005CC5"> \</span></span>
+<span class="line"><span style="color:#005CC5">  --predicate</span><span style="color:#032F62"> 'eventMessage CONTAINS "IOHIDLibUserClient" AND eventMessage CONTAINS "setReport failed"'</span></span></code></pre>
+<p>看到 <code>0xe00002e2</code>（<code>Client not permitted</code>）时，优先查 <code>Secure Event Input</code> 与输入监控权限，通常不需要重装 G HUB 或清空本地配置。</p>  </div> </div> </div> <div class="article-ending-shell" data-astro-cid-bvzihdzo> <nav class="article-prev-next" aria-label="Article navigation" lang="en" data-astro-cid-bsz45p3x><div data-astro-cid-bsz45p3x><a href="/blog/curation/latex-writing-conventions/" rel="prev" data-astro-cid-bsz45p3x><span class="article-prev-next__label" data-astro-cid-bsz45p3x><span aria-hidden="true" data-astro-cid-bsz45p3x>←</span> Previous</span><span class="article-prev-next__title" lang="zh-CN" data-astro-cid-bsz45p3x>LaTeX 写作规范</span></a></div><div class="article-prev-next__next" data-astro-cid-bsz45p3x></div></nav> <section class="related-writing" aria-labelledby="related-writing-title" data-astro-cid-ook5xhvt><h2 id="related-writing-title" lang="en" data-astro-cid-ook5xhvt>Related Writing</h2><ul data-astro-cid-ook5xhvt><li data-astro-cid-ook5xhvt><a href="/blog/curation/latex-writing-conventions/" data-astro-cid-ook5xhvt><span class="related-writing__meta" lang="en" data-astro-cid-ook5xhvt><span data-astro-cid-ook5xhvt>Research Engineering</span><span aria-hidden="true" data-astro-cid-ook5xhvt>·</span><time datetime="2026-12-03T00:00:00.000Z"> Dec 3, 2026 </time></span><span class="related-writing__title" lang="zh-CN" data-astro-cid-ook5xhvt>LaTeX 写作规范</span><span class="related-writing__description" lang="zh-CN" data-astro-cid-ook5xhvt>整理我在论文与科研材料中的 LaTeX 写作偏好，涵盖源码排版、行文、公式图表和参考文献，后续按需补充。</span></a></li><li data-astro-cid-ook5xhvt><a href="/blog/algorithms/catalan-number-binary-trees/" data-astro-cid-ook5xhvt><span class="related-writing__meta" lang="en" data-astro-cid-ook5xhvt><span data-astro-cid-ook5xhvt>Algorithms</span><span aria-hidden="true" data-astro-cid-ook5xhvt>·</span><time datetime="2026-08-29T00:00:00.000Z"> Aug 29, 2026 </time></span><span class="related-writing__title" lang="zh-CN" data-astro-cid-ook5xhvt>从一道二叉树面试题理解卡塔兰数：DP、格点路径与反射原理</span><span class="related-writing__description" lang="zh-CN" data-astro-cid-ook5xhvt>从 n 个节点能组成多少种二叉树出发，逐步推导动态规划、卡塔兰递推、格点路径、反射原理、合法括号与多种等价模型。面向算法面试与 ACM 竞赛。</span></a></li><li data-astro-cid-ook5xhvt><a href="/blog/curation/gbt-7714-word-reference-style/" data-astro-cid-ook5xhvt><span class="related-writing__meta" lang="en" data-astro-cid-ook5xhvt><span data-astro-cid-ook5xhvt>Research Engineering</span><span aria-hidden="true" data-astro-cid-ook5xhvt>·</span><time datetime="2026-04-21T00:00:00.000Z"> Apr 21, 2026 </time></span><span class="related-writing__title" lang="zh-CN" data-astro-cid-ook5xhvt>参考文献格式规范（Word 版）｜按 GB/T 7714 写毕业论文与科研材料</span><span class="related-writing__description" lang="zh-CN" data-astro-cid-ook5xhvt>面向毕业论文、专项申请书等 Word 写作场景的 GB/T 7714 参考文献统一规则与可复用模板。</span></a></li></ul></section> </div> </article> </main>   </div> <footer class="site-footer" lang="en" data-astro-cid-sz7xmlte> <div class="site-footer__inner" data-astro-cid-sz7xmlte> <div class="site-footer__meta" data-astro-cid-sz7xmlte> <p data-astro-cid-sz7xmlte>&copy; 2026 Kairong Li</p> <nav aria-label="Footer links" data-astro-cid-sz7xmlte> <a href="https://github.com/LKRCharon" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" data-astro-cid-sz7xmlte> <svg class="footer-social-icon" viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-sz7xmlte> <path fill="currentColor" d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.05-.02-1.91-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .08 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.97a9.3 9.3 0 0 1 2.5.35c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.35 4.8-4.58 5.05.36.32.68.94.68 1.89 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.24 10.24 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z" data-astro-cid-sz7xmlte></path> </svg> </a> <a href="/rss.xml" aria-label="RSS" title="RSS" data-astro-cid-sz7xmlte> <svg class="footer-social-icon" viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-sz7xmlte> <circle cx="5" cy="19" r="1.5" fill="currentColor" data-astro-cid-sz7xmlte></circle> <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" data-astro-cid-sz7xmlte></path> </svg> </a> </nav> </div> <div class="site-footer__counter" data-astro-cid-sz7xmlte> <div class="flex min-h-5 flex-wrap items-center gap-x-5 gap-y-2 text-xs text-subtle" data-visitor-counter data-state="loading" aria-live="polite" aria-atomic="true"> <div class="flex flex-wrap items-center gap-x-5 gap-y-2" data-counter-metrics> <span class="inline-flex items-center gap-2"> <span class="size-1.5 shrink-0 animate-pulse rounded-full bg-accent/70" data-counter-indicator aria-hidden="true"></span> <span>Visitors</span> <strong class="min-w-[2ch] tabular-nums text-muted" data-counter-value="site_uv">--</strong> </span> <span class="inline-flex items-center gap-2"> <span>Views</span> <strong class="min-w-[2ch] tabular-nums text-muted" data-counter-value="site_pv">--</strong> </span> <span class="inline-flex items-center gap-2"> <span>This page</span> <strong class="min-w-[2ch] tabular-nums text-muted" data-counter-value="page_pv">--</strong> </span> </div> <span hidden data-counter-error>Visitor statistics are unavailable</span> <noscript>Visitor statistics require JavaScript</noscript> </div> <script>
+	(() => {
+		const root = document.querySelector('[data-visitor-counter]');
+		if (!root || root.dataset.initialized === 'true') return;
+
+		root.dataset.initialized = 'true';
+		const metrics = root.querySelector('[data-counter-metrics]');
+		const errorMessage = root.querySelector('[data-counter-error]');
+		const indicator = root.querySelector('[data-counter-indicator]');
+		const formatter = new Intl.NumberFormat('en-US');
+		let settled = false;
+
+		const setState = (state) => {
+			root.dataset.state = state;
+			indicator?.classList.remove('animate-pulse');
+		};
+
+		const localHosts = new Set(['localhost', '127.0.0.1', '::1']);
+		if (localHosts.has(window.location.hostname)) {
+			root.title = 'Local previews are not counted';
+			setState('preview');
+			return;
+		}
+
+		const normalizeStats = (payload) => {
+			const values = {
+				site_uv: Number(payload?.site_uv),
+				site_pv: Number(payload?.site_pv),
+				page_pv: Number(payload?.page_pv),
+			};
+			return Object.values(values).every((value) => Number.isSafeInteger(value) && value >= 0) ? values : null;
+		};
+
+		const showStats = (values, state) => {
+			if (settled) return false;
+			for (const [name, value] of Object.entries(values)) {
+				const target = root.querySelector(`[data-counter-value="${name}"]`);
+				if (target) target.textContent = formatter.format(value);
+			}
+			settled = true;
+			if (errorMessage instanceof HTMLElement) errorMessage.hidden = true;
+			setState(state);
+			return true;
+		};
+
+		const showError = () => {
+			if (settled) return;
+			settled = true;
+			setState('error');
+			if (metrics instanceof HTMLElement) metrics.hidden = true;
+			if (errorMessage instanceof HTMLElement) errorMessage.hidden = false;
+		};
+
+		const postStats = (mode, values) => fetch('/api/visitor-stats', {
+			method: 'POST',
+			credentials: 'same-origin',
+			cache: 'no-store',
+			keepalive: true,
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ mode, path: window.location.pathname, ...(values ? { stats: values } : {}) }),
+		});
+
+		const loadCounter = () => {
+			const callbackName = `BusuanziCallback_${Math.floor(Math.random() * 1e12)}`;
+			const script = document.createElement('script');
+			let fallbackStarted = false;
+			let timeout;
+
+			const cleanup = () => {
+				window.clearTimeout(timeout);
+				script.remove();
+				try {
+					delete window[callbackName];
+				} catch {}
+			};
+
+			const useFallback = () => {
+				if (settled || fallbackStarted) return;
+				fallbackStarted = true;
+				cleanup();
+				postStats('fallback')
+					.then((response) => {
+						if (!response.ok) throw new Error('Visitor counter fallback failed');
+						return response.json();
+					})
+					.then((payload) => {
+						const values = normalizeStats(payload?.stats);
+						if (!values) throw new Error('Visitor counter response is invalid');
+						showStats(values, 'fallback');
+					})
+					.catch(showError);
+			};
+
+			window[callbackName] = (payload) => {
+				if (settled || fallbackStarted) return;
+				const values = normalizeStats(payload);
+				if (!values) {
+					useFallback();
+					return;
+				}
+				showStats(values, 'ready');
+				postStats('snapshot', values).catch(() => {});
+				cleanup();
+			};
+
+			timeout = window.setTimeout(useFallback, 4000);
+
+			script.async = true;
+			script.referrerPolicy = 'strict-origin-when-cross-origin';
+			const pageUrl = `${window.location.origin}${window.location.pathname}`;
+			script.src = `https://busuanzi.ibruce.info/busuanzi?jsonpCallback=${callbackName}&url=${encodeURIComponent(pageUrl)}`;
+			script.addEventListener('error', useFallback);
+			document.head.append(script);
+		};
+
+		if ('requestIdleCallback' in window) {
+			window.requestIdleCallback(loadCounter, { timeout: 1200 });
+		} else {
+			window.setTimeout(loadCounter, 0);
+		}
+	})();
+</script> </div> </div> <button class="back-to-top" type="button" aria-label="Back to top" title="Back to top" data-back-to-top data-astro-cid-sz7xmlte> <svg viewBox="0 0 24 24" aria-hidden="true" data-astro-cid-sz7xmlte> <path d="m5 14 7-7 7 7M12 7v13" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" data-astro-cid-sz7xmlte></path> </svg> </button> </footer> <script type="module">const o=()=>{for(const t of document.querySelectorAll("[data-back-to-top]")){if(t.dataset.initialized==="true")continue;t.dataset.initialized="true";const e=()=>{window.scrollY>380?t.setAttribute("data-visible",""):t.removeAttribute("data-visible")};t.addEventListener("click",()=>{const i=window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollTo({top:0,behavior:i?"auto":"smooth"})}),window.addEventListener("scroll",e,{passive:!0}),e()}};o();</script> <script type="module">const w="[data-article-page]";function C(t){const a=document.createElement("textarea");a.value=t,a.setAttribute("readonly",""),a.style.position="fixed",a.style.opacity="0",document.body.append(a),a.select();const n=document.execCommand("copy");return a.remove(),n}async function h(t){if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return}if(!C(t))throw new Error("Clipboard access is unavailable")}function A(t){const a=t.querySelectorAll("[data-article-body] pre:not([data-code-enhanced])");for(const n of a){n.dataset.codeEnhanced="true";const s=n.querySelector("code");if(!s||!n.parentNode)continue;const d=n.dataset.language||s.className.match(/language-([^\s]+)/)?.[1]||"text",l=n.dataset.filename||s.dataset.filename,i=document.createElement("div");i.className="article-code-block",i.setAttribute("role","group"),i.setAttribute("aria-label",`${d} code block`);const m=document.createElement("div");m.className="article-code-toolbar";const u=document.createElement("span");u.className="article-code-descriptor";const p=document.createElement("span");if(p.textContent=d,u.append(p),l){const r=document.createElement("span");r.textContent="·",r.setAttribute("aria-hidden","true");const f=document.createElement("span");f.textContent=l,u.append(r,f)}const c=document.createElement("span");c.className="sr-only",c.setAttribute("role","status"),c.setAttribute("aria-live","polite");const e=document.createElement("button");e.className="article-code-copy",e.type="button",e.textContent="Copy",e.setAttribute("aria-label",`Copy ${d} code`);let o=0;e.addEventListener("click",async()=>{window.clearTimeout(o);try{await h(s.textContent??""),e.textContent="Copied",e.dataset.state="copied",c.textContent="Code copied to clipboard."}catch{e.textContent="Copy failed",e.dataset.state="error",c.textContent="Code could not be copied."}o=window.setTimeout(()=>{e.textContent="Copy",e.removeAttribute("data-state"),c.textContent=""},1800)}),n.parentNode.insertBefore(i,n),m.append(u,e,c),i.append(m,n)}}function v(t){const a=document.querySelector("[data-reading-progress]"),n=t.querySelector("[data-article-body]"),s=Array.from(n?.querySelectorAll("h2[id], h3[id]")??[]),d=Array.from(t.querySelectorAll("[data-toc-link]"));if(!n)return;let l=0,i="";const m=e=>{try{return decodeURIComponent(e.hash.slice(1))}catch{return e.hash.slice(1)}},u=e=>{if(!(!e||e===i)){i=e;for(const o of d)m(o)===e?o.setAttribute("aria-current","location"):o.removeAttribute("aria-current")}},p=()=>{l=0;const e=Math.min(180,window.innerHeight*.24);let o=s[0];for(const r of s)if(r.getBoundingClientRect().top<=e)o=r;else break;if(o?.id&&u(o.id),a){const r=t.getBoundingClientRect().top+window.scrollY,f=n.getBoundingClientRect().bottom+window.scrollY,g=Math.max(1,f-r-window.innerHeight),b=Math.min(1,Math.max(0,(window.scrollY-r)/g));a.style.transform=`scaleX(${b})`,a.setAttribute("aria-valuenow",String(Math.round(b*100)))}},c=()=>{l||(l=window.requestAnimationFrame(p))};window.addEventListener("scroll",c,{passive:!0}),window.addEventListener("resize",c,{passive:!0}),p();for(const e of d)e.addEventListener("click",()=>{const o=e.closest("[data-mobile-toc]");o&&(o.open=!1)})}function x(t){t.dataset.readingToolsReady!=="true"&&(t.dataset.readingToolsReady="true",A(t),v(t))}function y(){document.querySelectorAll(w).forEach(x)}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",y,{once:!0}):y();</script> </body> </html>
