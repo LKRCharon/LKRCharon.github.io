@@ -183,6 +183,14 @@ const relatedPosts = visiblePosts
 		padding-block: 24px 36px;
 	}
 
+	@media (min-width: 1120px) {
+		.article-reading-grid:not(.article-reading-grid--single) {
+			grid-template-columns: minmax(0, 1fr) 212px;
+			gap: 32px;
+			align-items: start;
+		}
+	}
+
 	.article-reading-grid--single {
 		display: block;
 		max-width: none;
@@ -193,9 +201,13 @@ const relatedPosts = visiblePosts
 		min-width: 0;
 	}
 
-	.article-reading-column,
-	.article-reading-grid > :global(.article-toc--desktop) {
+	.article-reading-column {
 		grid-column: 1;
+		grid-row: 1;
+	}
+
+	.article-reading-grid > :global(.article-toc--desktop) {
+		grid-column: 2;
 		grid-row: 1;
 	}
 

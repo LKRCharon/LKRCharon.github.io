@@ -97,7 +97,7 @@ const languageForTag = (tag: string) => (/\p{Script=Han}/u.test(tag) ? 'zh-CN' :
 						const artwork = getPostArtwork(post.id);
 						return (
 							<li>
-								<a class="recent-link" href={`/blog/${post.id}/`}>
+								<a class:list={['recent-link', !artwork && 'recent-link--text-only']} href={`/blog/${post.id}/`}>
 									{artwork && <img src={artwork.src} alt="" width="112" height="84" loading="lazy" />}
 									<span class="recent-details">
 										<time datetime={post.data.pubDate.toISOString()}>{formatFullDate(post.data.pubDate)}</time>
@@ -313,6 +313,11 @@ const languageForTag = (tag: string) => (/\p{Script=Han}/u.test(tag) ? 'zh-CN' :
 		gap: 12px;
 		color: var(--color-text-secondary);
 		text-decoration: none;
+	}
+
+	.recent-link--text-only,
+	.recent-link:not(:has(img)) {
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.recent-link img {
